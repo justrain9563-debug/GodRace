@@ -30,8 +30,8 @@ const Net = {
       case 'k': unpackKarts(m.s, id); return this.send(m, id);
       case 'hand': if (!R || R.handOwner !== id) return; this.handIn(m); return this.send(m, id);
       case 'zone': if (m.z && m.z.by === 'M' && (!R || R.handOwner !== id)) return; onEvent(m); return this.send(m, id);
-      case 'monster': case 'hanim': case 'tier': if (!R || R.handOwner !== id) return; onEvent(m); return this.send(m, id);
-      case 'use': case 'zx': case 'hit': case 'bounce': case 'fin': case 'out': if (R) { if (/use|fin|out/.test(m.t)) { const k = R.karts.find(q => q.id === m.id); if (!k || k.owner !== id) return; } delete m.next; onEvent(m); this.send(m, id); } return;
+      case 'monster': case 'hanim': case 'tier': case 'stun': case 'tw': case 'tu': case 'ts': case 'sgo': if (!R || R.handOwner !== id) return; onEvent(m); return this.send(m, id);
+      case 'use': case 'zx': case 'hit': case 'bounce': case 'fin': case 'out': case 'relic': case 'fire': if (R) { if (/use|fin|out|relic|fire/.test(m.t)) { const k = R.karts.find(q => q.id === m.id); if (!k || k.owner !== id) return; } delete m.next; onEvent(m); this.send(m, id); } return;
     }
   },
   fromHost(m) { // client side
@@ -39,7 +39,7 @@ const Net = {
       case 'lobby': this.players = (Array.isArray(m.players) ? m.players : []).slice(0, 9).map(p => ({ ...this.clean(p), id: String(p.id), host: !!p.host })); this.cfg = m.cfg; return Lobby.draw();
       case 'chat': return Lobby.chat(String(m.s).slice(0, 150)); case 'start': return Lobby.begin(m.o); case 'go': if (race) { race.state = 'intro'; race.st = 0; race.ht = 0; hud.wait(false); } return;
       case 'k': return unpackKarts(m.s); case 'hand': return this.handIn(m); case 'left': return this.left(m.id); case 'table': return Lobby.table(m); case 'lobbyview': return Lobby.back();
-      case 'use': case 'zone': case 'zx': case 'hit': case 'bounce': case 'fin': case 'out': case 'crown': case 'end': case 'monster': case 'hanim': case 'tier': return onEvent(m);
+      case 'use': case 'zone': case 'zx': case 'hit': case 'bounce': case 'fin': case 'out': case 'crown': case 'end': case 'monster': case 'hanim': case 'tier': case 'relic': case 'armed': case 'fire': case 'stun': case 'tw': case 'tu': case 'ts': case 'sgo': case 'sg': return onEvent(m);
     }
   },
   handIn(m) { const h = race && race.hand; if (!h || h.local || ![m.x, m.y, m.z].every(Number.isFinite)) return; h.remote = { x: m.x, y: m.y, z: m.z, p: m.p }; h.score = m.s | 0; h.hits = m.n | 0; h.best = m.b | 0; h.casts = m.c | 0; h.tier = clamp(m.r | 0, 1, 6); if ((m.o || null) !== h.heldKey && (!m.o || SPELLS[m.o])) h.hold(m.o || null); },

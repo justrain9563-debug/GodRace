@@ -33,3 +33,11 @@ One player opens a lobby and shares the code or invite link. Players connect dir
 ## Credits
 
 3D models by [Kay Lousberg](https://kaylousberg.com) (KayKit), CC0. Uses [three.js](https://threejs.org) and [PeerJS](https://peerjs.com), both MIT. Fonts from Google Fonts.
+
+## Ways to play
+- **Grand Tourney, Single Race, Time Trial**: alone, against the game.
+- **Two Players**: split screen. Race each other, or one rides while the other is the Hand. Keyboard, mouse and controllers all work.
+- **Ride with Friends**: online lobby with a code.
+- **Defy the Hand**: a points duel against a computer Hand of God.
+- **Be the Hand of God**: you are the hand.
+- **Hold the Road**: tower defence. Build, then stop eight rounds of riders reaching the line.

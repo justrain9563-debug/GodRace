@@ -30,25 +30,26 @@ class Skids { // tyre marks left by drifting wheels
 // ---------- starting and ending
 // o: { track, cls, mode: 'race' | 'trial' | 'attract', classic, hand: null | 'me' | 'ai' | 'net', handName, host, grid: [{ id, racer, kart, human, own, name }], ghost, onEnd }
 function startRace(o) {
-  if (race) stopRace(); const cls = CLASSES[o.cls], W = buildWorld(o.track, cls.mirror), T = W.T, P = W.P, classic = !!o.classic || o.mode !== 'race', rule = ruleOf(T, classic), twist = twistOf(T, classic); skids.clear();
+  if (race) stopRace(); const cls = CLASSES[o.cls], W = buildWorld(o.track, cls.mirror), T = W.T, P = W.P, classic = !!o.classic || o.mode !== 'race', rule = o.siege ? SIEGE : ruleOf(T, classic), twist = o.siege ? {} : twistOf(T, classic); skids.clear();
   const fog = [T.indoor ? 40 : T.night ? 70 : 110, T.indoor ? 300 : T.night ? 520 : 680]; scene.add(W.G); scene.fog = new THREE.Fog(T.col.fog, ...fog); scene.background = new THREE.Color(T.col.fog); W.sky.material.color.set('#fff');
   hemi.color.set(T.col.amb); hemi.groundColor.set(T.col.gnd); hemi.intensity = T.light[0]; sun.color.set(T.col.sun); sun.intensity = T.light[1];
-  race = { o, W, T, P, cls, rule, twist, classic, fog, mode: o.mode, host: o.host !== false, laps: o.mode === 'attract' ? 999 : lapsOf(T, classic), karts: [], proj: [], zones: [], t: 0, ht: 0, state: o.mode === 'attract' ? 'race' : o.wait ? 'wait' : 'intro', st: 0, human: null, ranks: [], order: [], rec: [], G: new THREE.Group(), crown: null, koAt: 24, grav: T.gravity || 1 };
+  race = { o, W, T, P, cls, rule, twist, classic, fog, mode: o.mode, host: o.host !== false, laps: o.siege ? 1 : o.mode === 'attract' ? 999 : lapsOf(T, classic), karts: [], proj: [], zones: [], t: 0, ht: 0, state: o.mode === 'attract' ? 'race' : o.wait ? 'wait' : 'intro', st: 0, human: null, ranks: [], order: [], rec: [], G: new THREE.Group(), crown: null, koAt: 24, grav: T.gravity || 1 };
   const R = race; R.handOwner = o.handOwner; scene.add(R.G); if (rule.clock) R.gateAdd = P.N * STEP / 6 / cls.speed * 1.45;
   o.grid.forEach((e, n) => {
     const r = RACERS[e.racer], kt = KARTS[e.kart], s = q => clamp(r[q] + kt[q], 0, 7) - 3, m = makeKart(e.racer, e.kart), off = 7 + n * 4.2, i = ((P.N - Math.round(off / STEP)) % P.N);
     const K = { id: e.id === undefined ? n : e.id, n, racer: e.racer, kart: e.kart, human: !!e.human, owner: e.owner, own: e.own !== false, me: !!e.human && e.own !== false, name: e.name || r.name, r, m, bike: !!kt.bike, rough: !!kt.rough, top: cls.speed * (1 + s('spd') * .012), acc: 19 + s('acc') * 2.5, han: 1 + s('han') * .045, wgt: Math.max(.5, 1 + s('wgt') * .14), idx: i, prog: -Math.round(off / STEP), along: 0, d: 0, v: 0, vy: 0, h: P.th[i], th: P.th[i], ex: 0, ez: 0, steer: 0, ground: true, gy: 0,
       lap: 1, coins: 0, item: twist.start && !classic ? twist.start : null, uses: twist.start ? ITEMS[twist.start].n || 1 : 0, roll: 0, spin: 0, spinA: 0, fall: 0, held: 0, trapT: 0, hookT: 0, drift: 0, charge: 0, dr: 0, tier: 0, air: 0, draft: 0, lapT: [], lapStart: 0, scale: 1, vis: 0, score: 0, hearts: twist.hearts || 3, clock: twist.clock || 25, out: false, done: false, kos: 0,
-      lane: (n % 2 ? .4 : -.4), skill: 1 + (Math.random() - .5) * .055, itT: 3, laneT: 0, wrong: 0, in: {}, sk: [null, null] };
+      lane: (n % 2 ? .4 : -.4), skill: 1 + (Math.random() - .5) * .055, itT: 3, laneT: 0, wrong: 0, in: {}, sk: [null, null], side: e.seat || 0, dev: o.duo ? o.duo.dev[e.seat || 0] : 'any' };
     for (const q of TM) K[q] = 0; K.draw = 0; const lat = (n % 2 ? 1 : -1) * 4.2, v = W.at(i, lat); K.x = v.x; K.y = v.y; K.z = v.z; K.d = lat; K.gy = v.y; K.cy = undefined;
-    K.bub = new THREE.Mesh(GEO.bub || (GEO.bub = keep(new THREE.SphereGeometry(2.5, 18, 12))), MAT.bub || (MAT.bub = keep(new THREE.MeshLambertMaterial({ color: '#8fd4ff', emissive: '#2a6fb0', transparent: true, opacity: .34, depthWrite: false })))); K.bub.position.y = 1.4; K.bub.visible = false; m.g.add(K.bub);
+    K.bub = new THREE.Mesh(GEO.bub || (GEO.bub = keep(new THREE.SphereGeometry(2.5, 18, 12))), MAT.bub || (MAT.bub = keep(new THREE.MeshLambertMaterial({ color: '#8fd4ff', emissive: '#2a6fb0', transparent: true, opacity: .34, depthWrite: false })))); K.bub.position.y = 1.4; K.bub.visible = false; m.g.add(K.bub); K.halo = new THREE.Mesh(GEO.halo || (GEO.halo = keep(new THREE.TorusGeometry(.85, .065, 8, 28))), MAT.halo || (MAT.halo = keep(new THREE.MeshBasicMaterial({ color: '#ffe27a' })))); K.halo.rotation.x = Math.PI / 2 - .6; K.halo.position.y = 3.7; K.halo.visible = false; m.g.add(K.halo);
     const ex = (k, s, x, y, z) => { const q = itemMesh(k); q.scale.setScalar(s); q.position.set(x, y, z); q.visible = false; m.inner.add(q); return q; }; K.ramM = ex('ram', 1.9, 0, .3, 1.5); K.lanceM = ex('lance', 1.15, .95, .5, 2); K.flailM = ex('flail', 1.4, 0, 0, 0); K.chickM = ex('chicken', 1.25, 0, .6, -.2);
     K.iceM = new THREE.Mesh(GEO.iceb || (GEO.iceb = keep(new THREE.BoxGeometry(3, 3.2, 4.2))), MAT.iceb || (MAT.iceb = keep(new THREE.MeshLambertMaterial({ color: '#a9e6ff', emissive: '#2a6f90', transparent: true, opacity: .55 })))); K.iceM.position.y = 1.6; K.iceM.visible = false; m.g.add(K.iceM);
-    K.glide = new THREE.Mesh(gliderGeo(r.color), MAT.vc); K.glide.castShadow = true; K.glide.visible = false; m.inner.add(K.glide); R.G.add(m.g); R.karts.push(K); if (K.me) R.human = K;
+    K.glide = new THREE.Mesh(gliderGeo(r.color), MAT.vc); K.glide.castShadow = true; K.glide.visible = false; m.inner.add(K.glide); R.G.add(m.g); R.karts.push(K); if (K.me && !(K.side && R.human)) R.human = K;
   });
   if (R.mode === 'trial') { R.human.item = 'potion3'; R.human.uses = 3; W.boxes.forEach(b => b.t = 1e9); if (o.ghost) { const g = R.ghost = makeKart(o.ghost.r, o.ghost.k); g.g.traverse(q => { if (q.isMesh) { q.castShadow = false; q.material = q.material.clone(); q.material.userData = {}; q.material.transparent = true; q.material.opacity = .35; q.material.depthWrite = false; } }); R.G.add(g.g); } }
   if (rule.id === 'crown') { const c = R.crownM = itemMesh('crown'); c.scale.setScalar(1.5); c.visible = false; R.G.add(c); }
-  R.ranks = R.karts.slice(); R.order = R.karts.slice(); R.focus = R.human || R.karts[0]; camYaw = R.focus.h; if (o.hand) R.hand = new Hand({ local: o.hand === 'me', ai: o.hand === 'ai', name: o.handName || 'The Hand of God' });
+  R.ranks = R.karts.slice(); R.order = R.karts.slice(); R.focus = R.human || R.karts[0]; camYaw = R.focus.h; if (o.hand) R.hand = new Hand({ local: o.hand === 'me', ai: o.hand === 'ai', name: o.handName || 'The Hand of God', temper: o.temper === undefined ? 1 : o.temper }); if (o.duel) R.duel = { me: 0, hand: 0 }; if (o.siege) siegeStart(); else setupRelics(); if (R.relics && R.relics.length) R.karts.forEach(k => { const b = k.ballM = new THREE.Group(), c = model('crossbow_1handed', 3); c.rotation.x = 1.45; b.add(c); b.position.set(0, 3.4, .6); b.visible = false; k.m.inner.add(b); });
+  mouse.moved = false; if (o.duo) splitStart(R, o); hud.who = null; hud.warn2 = 0;
   if (R.mode === 'attract') R.karts.forEach(k => k.v = 20); Sound.track(T, R.mode); return R;
 }
 function stopRace() { if (!race) return; race.W.dispose(); scene.remove(race.G); race.G.traverse(o => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); }); race = null; }
@@ -62,14 +63,16 @@ function onEvent(m) {
     case 'zone': { const z = m.z; if (!z || !ZONES[z.k] || R.zones.length > 260 || ![z.x, z.z].every(Number.isFinite)) break; const n = addZone(z); if (n) n.own = !!m.mine; break; }
     case 'zx': { const n = R.zones.find(z => z.id === m.id); if (n) n.dead = true; break; }
     case 'bounce': { const k = by(m.v); if (k && k.own) hit(k, 'spin', m.by, 'mirror'); break; }
-    case 'hit': { const v = by(m.v), k = by(m.by); if (!v) break; if (k && k !== v) { if (m.kind !== 'push') { k.kos++; gain(k, 'hits', 1, 'Hit!'); gain(k, 'style', 40, 'Hit'); } if (R.host && R.crown === v.id && R.t > (R.crownT || 0)) emit({ t: 'crown', id: k.id }); } if (m.by === 'M' && R.hand && (R.hand.local || R.hand.ai)) R.hand.onHit(m); hud.hit(v, k, m); break; }
-    case 'out': { const k = by(m.id); if (m.next) R.koAt = +m.next; if (k) knockOut(k); break; }
+    case 'hit': { const v = by(m.v), k = by(m.by); if (!v) break; if (k && k !== v) { if (m.kind !== 'push') { k.kos++; gain(k, 'hits', 1, 'Hit!'); gain(k, 'style', 40, 'Hit'); } if (R.host && R.crown === v.id && R.t > (R.crownT || 0)) emit({ t: 'crown', id: k.id }); } if (m.by === 'M' && v.me && R.duel && !/push|ice|bless/.test(m.kind)) duelAdd('hand', m.direct ? 20 : 12); if (m.by === 'M' && R.hand && (R.hand.local || R.hand.ai)) R.hand.onHit(m); hud.hit(v, k, m); break; }
+    case 'tw': case 'tu': case 'ts': case 'sgo': case 'sg': siegeEvent(m); break;
+    case 'relic': case 'armed': case 'fire': case 'stun': relicEvent(m, by(m.id)); break;
+    case 'out': { const k = by(m.id); if (m.next) R.koAt = +m.next; if (k) { if (R.sg && !k.out && R.hand && (R.hand.local || R.hand.ai)) siegeOut(R.hand); knockOut(k); } break; }
     case 'crown': { const k = by(m.id); if (!k) break; if (R.crown !== k.id) { R.crown = k.id; R.crownT = R.t + 2.5; hud.crown(k); if (k.me) Sound.fx('crown'); dust.burst(k.x, k.y + 4, k.z, ['#ffd24a', '#fff'], 16, 9, .6); } break; }
-    case 'fin': { const k = by(m.id); if (!k || k.done) break; k.done = true; k.time = +m.time; k.place = R.karts.filter(q => q.done).length; if (k.own) gain2(k); hud.finish(k); if (k.me) { k.auto = true; k.item = null; k.roll = 0; R.ranks.sort(compareKarts); Sound.fx(k.place <= 3 ? 'win' : 'lose'); if (k.place <= 3) k.m.play('Cheer'); } break; }
+    case 'fin': { const k = by(m.id); if (!k || k.done) break; k.done = true; k.time = +m.time; if (R.sg) { siegeFin(k); break; } k.place = R.karts.filter(q => q.done).length; if (k.own) gain2(k); hud.finish(k); if (k.me) { k.auto = true; k.item = null; k.roll = 0; R.ranks.sort(compareKarts); Sound.fx(k.place <= 3 ? 'win' : 'lose'); if (k.place <= 3) k.m.play('Cheer'); } break; }
     case 'monster': if (!R.monster) R.monster = new Monster(m); break;
     case 'hanim': if (R.hand && !m.mine && SPELLS[m.k]) { R.hand.anim = /slap|pinch/.test(m.k) ? .9 : .4; R.hand.animK = m.k; } break;
     case 'tier': if (R.hand && !m.mine) R.hand.tier = clamp(m.n | 0, 1, 6); if (R.hand) hud.tier(clamp(m.n | 0, 1, 6)); break;
-    case 'end': if (R.state !== 'end' && Array.isArray(m.res)) { R.state = 'end'; R.st = 0; R.res = m.res; R.hres = m.hand || (R.hand ? { score: R.hand.score, hits: R.hand.hits, best: R.hand.best, casts: R.hand.casts, name: R.hand.name, tier: R.hand.tier } : null); hud.big(R.human ? (m.res.findIndex(q => q.id === R.human.id) === 0 ? 'Victory' : 'Race over') : 'The dust settles'); } break;
+    case 'end': if (R.state !== 'end' && Array.isArray(m.res)) { if (R.duel && R.human) { const q = m.res.findIndex(r => r.id === R.human.id); R.duel.bonus = m.res[q] && !m.res[q].out ? DUEL_PLACE[q] : 0; R.duel.me += R.duel.bonus; } R.state = 'end'; R.st = R.sg ? 2 : 0; R.res = m.res; R.sgres = m.sg; R.hres = m.hand || (R.hand ? { score: R.hand.score, hits: R.hand.hits, best: R.hand.best, casts: R.hand.casts, name: R.hand.name, tier: R.hand.tier } : null); if (R.sg) hud.big(m.sg && m.sg.win ? 'The road holds' : 'The gate falls'); else hud.big(R.human ? (m.res.findIndex(q => q.id === R.human.id) === 0 ? 'Victory' : 'Race over') : 'The dust settles'); } break;
   }
 }
 function gain2(k) { if (race.rule.score === 'gold') k.score += [10, 8, 6, 4, 3, 2, 1, 0][k.place - 1] || 0; }
@@ -83,16 +86,16 @@ function locate(k, noProg) {
 function groundY(k) { const P = race.P; let y = P.py[k.idx] + P.slope[k.idx] * k.along; k.onRamp = null; for (const r of race.W.ramps) { let q = k.idx + k.along / STEP - r.i; if (q < -P.N / 2) q += P.N; if (q > -r.len && q <= 0 && Math.abs(k.d) < r.w) { y += (1 + q / r.len) * r.H; k.onRamp = r; } } return y; }
 
 // ---------- one cart, one step
-const TM = ['boost', 'inv', 'star', 'small', 'ward', 'hex', 'trick', 'slow', 'slick', 'freeze', 'giant', 'lance', 'flail', 'magnet', 'chicken', 'trapT', 'mirror', 'phoenix', 'ghostly', 'fire', 'fog'];
+const TM = ['boost', 'inv', 'star', 'small', 'ward', 'hex', 'trick', 'slow', 'slick', 'freeze', 'giant', 'lance', 'flail', 'magnet', 'chicken', 'trapT', 'mirror', 'phoenix', 'ghostly', 'fire', 'fog', 'graceM'];
 function stepKart(k, dt) {
-  const R = race, P = R.P, N = P.N, I = k.in, me = k.me && !k.auto, G = GRAV * R.grav; for (const q of TM) if (k[q] > 0) k[q] -= dt;
+  const R = race, P = R.P, N = P.N, I = k.in, me = k.me && !k.auto, G = GRAV * R.grav * (R.evGrav || 1); for (const q of TM) if (k[q] > 0) k[q] -= dt;
   if (k.out) { k.v *= Math.exp(-2 * dt); k.drift = 0; k.x += Math.sin(k.th) * k.v * dt; k.z += Math.cos(k.th) * k.v * dt; locate(k); k.y = lerp(k.y, groundY(k) - .0, .2); return; }
   if (k.roll > 0) { k.roll -= dt; if (k.roll <= 0) { k.item = pickItem(k); k.uses = ITEMS[k.item].n || 1; k.itT = 1.5 + Math.random() * 6; if (me) { Sound.fx('got'); hud.got(k.item); } } }
   if (k.held > 0) { k.held -= dt; k.v = 0; k.drift = 0; k.spinA += dt * 3; k.y = lerp(k.y, k.gy + 15, Math.min(1, 4 * dt)); if (k.held <= 0) { k.vy = 0; k.ground = false; k.inv = 2; k.spinA = 0; } return; }
   if (k.fall > 0) { k.fall -= dt; k.vy -= G * dt; k.y += k.vy * dt; if (k.fall <= 0) { const i = (k.idx + N - 2) % N, v = R.W.at(i, 0); Object.assign(k, { x: v.x, z: v.z, y: v.y + 9, vy: 0, v: 0, h: P.th[i], th: P.th[i], ex: 0, ez: 0, inv: 2.5, ground: false, gliding: false, boost: 0, ram: 0 }); k.coins = Math.max(0, k.coins - 3); } return; }
   if (k.ram > 0) { k.ram -= dt; if (k.ram <= 0) { k.boost = .6; k.inv = 1; } }
   const go = R.state === 'race', strong = k.star > 0 || k.ram > 0, fast = k.boost > 0 || strong, off = Math.abs(k.d) > P.hw && k.ground && !fast && !(k.ghostly > 0), ctl = go && k.spin <= 0 && !(k.trapT > 0) && !(k.freeze > 0);
-  let top = k.top * (1 + k.coins * .006); if (!me) top *= k.rb || 1; if (k.small > 0) top *= .74; if (k.chicken > 0) top *= .66; if (k.giant > 0) top *= 1.08; if (k.star > 0) top *= 1.16; if (off) top *= k.rough ? .82 : .58; if (R.crown === k.id) top *= .89; if (k.lance > 0) top *= 1.1; if (k.slow > 0) top *= .62; if (k.boost > 0) top *= 1.34; if (k.ram > 0) top = R.cls.speed * 1.62;
+  let top = k.top * (1 + k.coins * .006); if (!me) top *= k.rb || 1; if (k.small > 0) top *= .74; if (k.chicken > 0) top *= .66; if (k.giant > 0) top *= 1.08; if (k.star > 0) top *= 1.16; if (off) top *= k.rough ? .82 : .58; if (R.crown === k.id) top *= .89; if (k.lance > 0) top *= 1.1; if (k.slow > 0) top *= .62; if (R.ev === 'tail') top *= 1.1; if (k.boost > 0) top *= 1.34; if (k.ram > 0) top = R.cls.speed * 1.62;
   if (k.trapT > 0) k.v *= Math.exp(-14 * dt);
   if (k.hookT > 0) { k.hookT -= dt; const o = R.karts.find(q => q.id === k.hookTo); if (o) { const dx = o.x - k.x, dz = o.z - k.z, d = Math.hypot(dx, dz); if (d < 5 || d > 150) k.hookT = 0; else { k.ex += dx / d * 60 * dt; k.ez += dz / d * 60 * dt; } } }
   if (k.spin > 0) { k.spin -= dt; k.spinA += dt * 12.5; k.v *= Math.exp(-2.2 * dt); k.drift = 0; if (k.spin <= 0) k.spinA = 0; }
@@ -127,36 +130,41 @@ function stepKart(k, dt) {
   if (k.ram > 0) { const t = (k.idx + 9) % N; k.h += angd(k.h, Math.atan2(P.px[t] - k.x, P.pz[t] - k.z)) * Math.min(1, 9 * dt); k.th = k.h; }
   const dc = Math.exp(-3.5 * dt); k.ex *= dc; k.ez *= dc; k.x += (Math.sin(k.th) * k.v + k.ex) * dt; k.z += (Math.cos(k.th) * k.v + k.ez) * dt; locate(k);
   // walls
-  const lim = P.edge - 1.5; if (Math.abs(k.d) > lim && !(P.open[k.idx] && !(k.ram > 0))) {
+  const lim = P.edge - 1.5; if (Math.abs(k.d) > lim && !(P.open[k.idx] && !(k.ram > 0) && !(R.hand && k.lastM && R.t - k.lastM < 1.6))) {
     const s = Math.sign(k.d), o = k.d - s * lim, i = k.idx; k.x -= P.rx[i] * o; k.z -= P.rz[i] * o; k.d = s * lim; const out = (Math.sin(k.th) * P.rx[i] + Math.cos(k.th) * P.rz[i]) * s * Math.sign(k.v || 1);
     if (out > 0) { if (out > .25 && k.v > 14) { if (me) { Sound.fx('bump'); shake = Math.max(shake, out * .6); } k.drift = 0; k.charge = 0; k.tier = 0; dust.burst(k.x, k.y + 1, k.z, ['#ffd36b', '#fff'], 5, 7, .4); } k.v *= 1 - Math.min(.6, out * 15.6 * dt); const f = P.th[i] + (Math.cos(angd(k.h, P.th[i])) < 0 ? Math.PI : 0); k.h += angd(k.h, f) * Math.min(1, 5 * dt); k.th = k.h; k.ex -= P.rx[i] * s * 2; k.ez -= P.rz[i] * s * 2; } }
   // height
   const was = k.onRamp, gy = groundY(k); k.gy = gy; const over = P.open[k.idx] && Math.abs(k.d) > P.edge + .3;
   if (was && !k.onRamp && k.ground && k.v > 12 && gy < k.y - .5) { k.ground = false; k.gliding = !!was.glide; k.vy = (was.glide ? 13 : clamp(k.v * .2, 6, 10.5)) * Math.sqrt(R.grav); k.canTrick = true; if (me) Sound.fx('jump'); }
   if (k.ground && !over) { k.y = gy; k.vy = 0; }
-  else { k.ground = false; k.vy -= (k.gliding ? (k.vy > 0 ? 15 : 8) * R.grav : G) * dt; k.y += k.vy * dt; k.air += dt;
+  else { k.ground = false; k.vy -= (k.gliding ? (k.vy > 0 ? 15 : 8) * R.grav * (R.evGrav || 1) : G) * dt; k.y += k.vy * dt; k.air += dt;
     if (!over && k.y <= gy) { k.y = gy; k.ground = true; if (k.air > .5) { for (let i = 0; i < 6; i++) dust.add(k.x, k.y + .3, k.z, R.T.col.road2, .7, .4, (Math.random() - .5) * 9, 2, (Math.random() - .5) * 9); if (me) Sound.fx('land'); if (k.air > .9) gain(k, 'style', k.air * 35, 'Air time'); } if (k.tricked) { k.boost = Math.max(k.boost, .7 + .25 * k.tricked); k.tricked = 0; if (me) Sound.fx('boost'); } k.gliding = false; k.canTrick = false; k.air = 0; k.vy = 0; }
-    if (over && k.y < gy - 5) { k.fall = 1.3; k.drift = 0; k.spin = 0; k.spinA = 0; loseHeart(k); if (R.rule.score === 'gold') k.score = Math.max(0, k.score - 3); if (R.hand && k.lastM && R.t - k.lastM < 4) emit({ t: 'hit', v: k.id, by: 'M', kind: 'blast' }); if (me) Sound.fx('fall'); if (R.T.lava) dust.burst(k.x, R.T.seaY, k.z, ['#ffb52e', '#ff5a1a'], 20, 14, 1.2); } }
+    if (over && k.y < gy - 5) { k.fall = 1.3; k.drift = 0; k.spin = 0; k.spinA = 0; const M = R.hand && k.lastM && R.t - k.lastM < 4; if (!M) loseHeart(k); if (!M && R.rule.score === 'gold') k.score = Math.max(0, k.score - 3); if (R.hand && k.lastM && R.t - k.lastM < 4) emit({ t: 'hit', v: k.id, by: 'M', kind: 'blast' }); if (me) Sound.fx('fall'); if (R.T.lava) dust.burst(k.x, R.T.seaY, k.z, ['#ffb52e', '#ff5a1a'], 20, 14, 1.2); } }
   const lap = Math.floor((k.prog + .001) / N) + 1; if (lap > k.lap && !k.done) { k.lapT.push(R.t - k.lapStart); k.lapStart = R.t; k.lap = lap; if (lap > R.laps) { if (R.mode !== 'attract') emit({ t: 'fin', id: k.id, time: R.t }); } else if (me && R.laps < 90) { Sound.fx('lap'); hud.lap(k); } }
   pickups(k);
   if (k.fire > 0) { const a = k.h + (Math.random() - .5) * .5; dust.add(k.x + Math.sin(k.h) * 2.6, k.y + 1.2, k.z + Math.cos(k.h) * 2.6, Math.random() < .5 ? '#ff8a2a' : '#ffd24a', 1.5, .4, Math.sin(a) * (k.v + 26), 1, Math.cos(a) * (k.v + 26)); }
-  if (k.ghostly <= 0 || k.ghostly === undefined) for (const h of R.W.haz) { let q = k.idx - h.i; if (q > N / 2) q -= N; if (q < -N / 2) q += N; if (Math.abs(q) > 12) continue; const r = h.test(k, q * STEP + k.along); if (r) hit(k, r, undefined, h.k); }
+  if (k.ghostly <= 0 || k.ghostly === undefined) for (const h of R.W.haz) { let q = k.idx - h.i; if (q > N / 2) q -= N; if (q < -N / 2) q += N; if (Math.abs(q) > 12) continue; const r = h.test(k, q * STEP + k.along); if (r) hit(k, r, undefined, h.second ? 'soft' : h.k); }
 }
 function loseHeart(k) { if (race.rule.hearts && race.state === 'race' && !k.done) { k.hearts--; if (k.me) hud.heart(); if (k.hearts <= 0) emit({ t: 'out', id: k.id }); } }
 function pickups(k) { // coins, chests and boost runes. Shown for everyone, counted only by the owner.
   const R = race, me = k.me && !k.auto; if (k.out) return; if (k.ground || k.y < k.gy + 2) for (const p of R.W.pads) if (Math.abs(p.i - k.idx) < 3 && Math.abs(p.d - k.d) < 4.4 && k.boost < .9) { k.boost = 1; if (me) Sound.fx('boost'); }
   if (k.y > k.gy + 3.5) return; const cr = k.magnet > 0 ? 15 : 2.6;
-  for (const c of R.W.coins) if (c.t <= 0 && Math.abs(c.i - k.idx) < (k.magnet > 0 ? 9 : 3) && Math.hypot(c.x - k.x, c.z - k.z) < cr) { c.t = R.rule.score === 'gold' ? .5 : 9; if (k.own) { k.coins = Math.min(10, k.coins + 1); gain(k, 'gold', 1); } if (me) Sound.fx('coin'); }
+  for (const c of R.W.coins) if (c.t <= 0 && Math.abs(c.i - k.idx) < (k.magnet > 0 ? 9 : 3) && Math.hypot(c.x - k.x, c.z - k.z) < cr) { c.t = R.rule.score === 'gold' ? .5 : 9; if (k.own) { const cv = R.ev === 'coins' ? 2 : 1; k.coins = Math.min(10, k.coins + cv); gain(k, 'gold', cv); } if (me) Sound.fx('coin'); }
   for (const b of R.W.boxes) if (b.t <= 0 && Math.abs(b.i - k.idx) < 3 && Math.hypot(b.x - k.x, b.z - k.z) < 2.9) { b.t = 2.2; dust.burst(b.x, b.y + 1, b.z, ['#ffd24a', '#fff2b0', '#b5702e'], 10, 8, .5); if (me) Sound.fx('chest'); if (k.own && !k.item && k.roll <= 0 && !k.done) k.roll = me ? 1.4 : 1; }
 }
 
+// The Hand of God delays riders. It never costs hearts, coins, gold or clock time, and leaves them a few seconds of peace.
+function stagger(k, kind) {
+  const held = kind === 'pinch' ? .9 : 0, stun = held || (kind === 'blast' ? .8 : kind === 'trap' ? .9 : .55); k.drift = 0; k.tier = 0; k.boost = 0; k.graceM = stun + (race.sg ? .8 : 5); k.inv = stun + (race.sg ? .3 : .6); k.clock += stun + .8; if (k.me) { Sound.fx('hit'); shake = Math.max(shake, .7); rumble(k.dev, .7); }
+  if (kind === 'trap') k.trapT = stun; else if (held) k.held = held; else { k.spin = stun; k.spinA = 0; k.v *= kind === 'blast' ? .5 : .62; if (kind === 'blast' && !race.P.open[k.idx]) { k.vy = 6 * Math.sqrt(race.grav); k.ground = false; k.gliding = false; } } return true;
+}
 function hit(k, kind, by, what, direct, cast) { // only ever called for carts this machine owns
-  if (!k.own || k.star > 0 || k.ram > 0 || k.ghostly > 0 || k.inv > 0 || k.fall > 0 || k.held > 0 || k.out || k.done || race.state === 'end') return false; if (k.giant > 0 && kind !== 'blast' && kind !== 'pinch') return false;
+  if (!k.own || k.star > 0 || k.ram > 0 || k.ghostly > 0 || k.inv > 0 || k.fall > 0 || k.held > 0 || k.out || k.done || race.state === 'end') return false; if (by === 'M' && k.graceM > 0) return false; if (k.giant > 0 && kind !== 'blast' && kind !== 'pinch') return false;
   if (k.mirror > 0) { k.inv = .5; if (typeof by !== 'undefined' && by !== 'M') emit({ t: 'bounce', v: by, by: k.id }); Sound.fx('ward', .7); dust.burst(k.x, k.y + 1.5, k.z, ['#d8f4ff', '#fff'], 14, 9, .5); return false; }
   if (k.ward > 0) { k.ward = 0; k.inv = .8; if (k.me) Sound.fx('ward'); dust.burst(k.x, k.y + 1.5, k.z, ['#8fd4ff', '#fff'], 14, 9, .5); return false; }
   if (k.phoenix > 0) { k.phoenix = 0; k.inv = 1.5; k.boost = 2; if (k.me) { Sound.fx('crown'); hud.toast('Risen from the ashes'); } dust.burst(k.x, k.y + 1, k.z, ['#ff7a1f', '#ffd84a'], 24, 12, .9); return false; }
-  if (by === 'M') k.lastM = race.t; emit({ t: 'hit', v: k.id, by, kind, k: what, direct: !!direct, c: cast }); loseHeart(k); if (k.out) return true;
-  k.drift = 0; k.tier = 0; k.boost = 0; const lost = Math.min(3, k.coins); k.coins -= lost; if (race.rule.score === 'gold') k.score = Math.max(0, k.score - 3); for (let i = 0; i < lost; i++) dust.add(k.x, k.y + 2, k.z, '#ffcf3f', .6, .9, (Math.random() - .5) * 8, 9, (Math.random() - .5) * 8, 20); if (k.me) { Sound.fx('hit'); shake = Math.max(shake, 1); }
+  if (by === 'M') k.lastM = race.t; emit({ t: 'hit', v: k.id, by, kind, k: what, direct: !!direct, c: cast }); if (by === 'M') { if (race.sg && siegeHurt(k, what, cast)) return true; return stagger(k, kind); } if (what !== 'soft' && !(what === 'rock' && by === undefined)) loseHeart(k); if (k.out) return true;
+  k.drift = 0; k.tier = 0; k.boost = 0; const lost = Math.min(3, k.coins); k.coins -= lost; if (race.rule.score === 'gold') k.score = Math.max(0, k.score - 3); for (let i = 0; i < lost; i++) dust.add(k.x, k.y + 2, k.z, '#ffcf3f', .6, .9, (Math.random() - .5) * 8, 9, (Math.random() - .5) * 8, 20); if (k.me) { Sound.fx('hit'); shake = Math.max(shake, 1); rumble(k.dev, 1); }
   if (kind === 'trap') { k.trapT = 1.8; k.inv = 3; return true; } if (kind === 'freeze') { k.freeze = 1.8; k.inv = 3; return true; } if (kind === 'pinch') { k.held = 1.5; return true; }
   k.spin = kind === 'blast' ? 1.5 : 1.05; k.spinA = 0; k.v *= .35; k.inv = k.spin + 1.6; if (kind === 'blast') { k.vy = 10 * Math.sqrt(race.grav); k.ground = false; k.gliding = false; } return true;
 }
@@ -172,7 +180,9 @@ function think(k, dt) {
   for (const x of W.pads) { const q = ahead(x.i); if (q > 2 && q < 30) lane = x.d / P.hw + k.wander * .25; } for (const x of W.gates) { const q = ahead(x.i); if (q > 0 && q < 34) lane = x.d / P.hw + k.wander * .2; }
   for (const h of W.haz) { const q = ahead(h.i); if (q > 0 && q < 22 && k.dodge) { if (h.k === 'quintain') lane = (k.d > 0 ? 1 : -1) * 9.6 / P.hw; else if (h.safe !== undefined) lane = h.safe / P.hw; else if (!h.free) pass(h.d, (h.r || 3) + 1.4); } }
   if (R.rule.score === 'hits' && (k.lance > 0 || k.flail > 0 || k.fire > 0)) { let b, bd = 45; for (const o of R.karts) if (o !== k && !o.out && !(o.inv > 0)) { const q = ahead(o.idx) * STEP; if (q > 3 && q < bd) { bd = q; b = o; } } if (b) lane = b.d / P.hw; }
-  for (const z of R.zones) if ((z.D.avoid || z.t < z.delay) && k.dodge && z.k !== 'wave') { const q = ahead(z.idx); if (q > 0 && q < 17) pass(z.d, z.r + 1.6); }
+  if (R.sg) for (const t of R.sg.tw) if (TOWERS[t.k].road && k.dodge) { const q = ahead(t.i); if (q > 0 && q < 16) pass(t.hz ? t.hz.d : t.d, t.hz ? 4.5 : TOWERS[t.k].r + 1.5); }
+  if (R.relics) for (const r of R.relics) if (r.got === null) { const q = ahead(r.i); if (q > 2 && q < 32 && (k.n + R.relics.indexOf(r)) % 3 === 0) lane = r.d / P.hw; }
+  for (const z of R.zones) if ((z.D.avoid || z.t < z.delay) && z.D.fx !== 'bless' && k.dodge && z.k !== 'wave') { const q = ahead(z.idx); if (q > 0 && q < 17) pass(z.d, z.r + 1.6); }
   for (let i = 0; i < 24; i += 4) if (P.open[(k.idx + i) % N]) { lane = clamp(lane, -.42, .42); break; } if (k.gliding || !k.ground) lane = clamp(lane, -.3, .3);
   k.lane = lerp(k.lane, clamp(lane, -1, 1), Math.min(1, 2.4 * dt)); const i = (k.idx + look) % N, tx = P.px[i] + P.rx[i] * k.lane * P.hw, tz = P.pz[i] + P.rz[i] * k.lane * P.hw, df = angd(k.h, Math.atan2(tx - k.x, tz - k.z)), mx = 2.15 * k.han;
   k.aiRate = clamp(-df * 3.4, -mx, mx) * clamp(k.v / 13, -1, 1); I.steer = clamp(-df * 2.4, -1, 1); if (Math.abs(df) > .75 && k.v > 26) I.brake = true;
@@ -185,8 +195,9 @@ function think(k, dt) {
     if (go) { useItem(k, back); k.itT = k.item ? 1 + Math.random() * 2 : 0; } } }
 }
 function readPlayer(k) {
-  const I = k.in, on = (...c) => c.some(x => keys[x]); I.gas = on('ArrowUp', 'KeyW'); I.brake = on('ArrowDown', 'KeyS'); I.steer = (on('ArrowRight', 'KeyD') ? 1 : 0) - (on('ArrowLeft', 'KeyA') ? 1 : 0); I.drift = on('Space', 'ShiftLeft', 'ShiftRight'); I.hop = !!(pressed.Space || pressed.ShiftLeft || pressed.ShiftRight);
-  if ((pressed.KeyE || pressed.KeyX || pressed.Enter) && race.state === 'race') { if (k.item) useItem(k, I.brake); else if (k.roll > 0 && k.roll < 1) k.roll = .01; }
+  const I = k.in, q = input(k.dev); Object.assign(I, { gas: q.gas, brake: q.brake, steer: q.steer, drift: q.drift, hop: q.hop });
+  if (q.use && race.state === 'race') { if (k.item) useItem(k, q.back); else if (k.roll > 0 && k.roll < 1) k.roll = .01; }
+  if (q.fire && k.arm > 0) fireBallista(k);
   if (OPT.assist) { const P = race.P, a = (k.idx + 8) % P.N, lim = P.hw * .8; if (Math.abs(k.d) > lim && !k.drift) { const df = angd(k.h, Math.atan2(P.px[a] - k.x, P.pz[a] - k.z)); I.steer = clamp(I.steer * .35 - df * 2, -1, 1); } }
 }
 
@@ -202,18 +213,18 @@ function stepRemote(k, dt) {
 // ---------- world step
 function stepRace(dt) {
   const R = race, H = R.human; R.st += dt;
-  if (R.state === 'intro') { const skip = (pressed.Space || pressed.Enter || mouse.click) && R.st > .4 && !Net.on; if (R.st > 5.5 || skip) { R.state = 'count'; R.st = 0; R.cd = 4; if (H) camYaw = H.h; hud.intro(false); } }
-  else if (R.state === 'count') { const c = Math.ceil(3.4 - R.st); if (c !== R.cd && c > 0 && c < 4) { R.cd = c; hud.count(c); Sound.fx('tick'); } if (H) H.rev = keys.ArrowUp || keys.KeyW ? (H.rev || 0) + dt : 0; if (R.st >= 3.4) { R.state = 'race'; hud.count(0); Sound.fx('go'); Sound.start(); if (H && H.rev > .05 && H.rev < 1.35) { H.boost = 1.2; H.v = 14; hud.toast('Perfect start'); } R.karts.forEach(k => { if (k.own && !k.human && Math.random() < .3) k.boost = .7; }); } }
+  if (R.state === 'intro') { const skip = (pressed.Space || pressed.Enter || mouse.click || padAny(0) || padAny(9)) && R.st > .4 && !Net.on; if (R.warm < 4) R.st = 0; if (R.st > introLen(R) || skip) { if (R.sg) { R.state = 'race'; R.st = 0; if (H) camYaw = H.h; hud.intro(false); Sound.start(); if (R.hand && R.hand.local) R.hand.zoom = 110; } else { R.state = 'count'; R.st = 0; R.cd = 4; if (H) camYaw = H.h; hud.intro(false); } } }
+  else if (R.state === 'count') { const c = Math.ceil(3.4 - R.st); if (c !== R.cd && c > 0 && c < 4) { R.cd = c; hud.count(c); Sound.fx('tick'); } const M = R.karts.filter(k => k.me); for (const q of M) q.rev = input(q.dev).gas ? (q.rev || 0) + dt : 0; if (R.st >= 3.4) { R.state = 'race'; hud.count(0); Sound.fx('go'); Sound.start(); for (const q of M) if (q.rev > .05 && q.rev < 1.35) { q.boost = 1.2; q.v = 14; hud.toast('Perfect start', q); } R.karts.forEach(k => { if (k.own && !k.human && Math.random() < .3) k.boost = .7; }); } }
   else if (R.state === 'race') { R.t += dt; }
-  if (R.state !== 'wait') R.ht += dt; R.W.stepHaz(R.ht);
-  for (const k of R.karts) { if (!k.own) continue; if (k.me && !k.auto) { k.aiRate = undefined; readPlayer(k); } else if (R.state === 'intro' || R.state === 'count' || R.state === 'wait') k.in = {}; else think(k, dt); if (k.auto) k.in.hop = false; }
-  for (const k of R.karts) k.own ? stepKart(k, dt) : stepRemote(k, dt);
+  if (R.state !== 'wait') R.ht += dt; R.W.stepHaz(R.ht); stepEvent(dt); stepRelics(dt);
+  for (const k of R.karts) { if (!k.own) continue; if (R.sg && R.sg.ph === 'build') { k.in = {}; k.aiRate = k.me ? undefined : 0; k.v = 0; continue; } if (k.me && !k.auto) { k.aiRate = undefined; readPlayer(k); } else if (R.state === 'intro' || R.state === 'count' || R.state === 'wait') k.in = {}; else think(k, dt); if (k.auto) k.in.hop = false; }
+  for (const k of R.karts) { hud.who = k.me ? k : null; k.own ? stepKart(k, dt) : stepRemote(k, dt); } hud.who = null;
   bumps(dt); R.proj = R.proj.filter(p => { const ok = !p.dead && stepProj(p, dt) && !p.dead; if (!ok) R.G.remove(p.m); return ok; }); stepZones(dt); if (R.hand) R.hand.update(dt); if (R.monster && !R.monster.step(dt)) R.monster = null; stepAsh(dt);
   R.order = R.karts.slice().sort((a, b) => (a.out - b.out) || (b.done - a.done) || (a.done ? a.time - b.time : b.prog + b.along / STEP - a.prog - a.along / STEP)); R.ranks = R.karts.slice().sort(compareKarts); stepRules(dt); if (!race) return;
-  if (H && R.state === 'race') { const w = Math.cos(angd(H.h, R.P.th[H.idx])) < -.35 && H.v > 6; H.wrong = w ? H.wrong + dt : 0; }
+  if (R.state === 'race') for (const q of R.karts) if (q.me) { const w = Math.cos(angd(q.h, R.P.th[q.idx])) < -.35 && q.v > 6; q.wrong = w ? q.wrong + dt : 0; }
   if (R.mode === 'trial' && R.state === 'race' && !H.done && R.t * 10 >= R.rec.length / 4) R.rec.push(+H.x.toFixed(1), +H.y.toFixed(1), +H.z.toFixed(1), +H.h.toFixed(2));
   if (R.state === 'end' && !R.ended && R.st > 3.6) { R.ended = true; for (const k in pressed) delete pressed[k]; mouse.click = false; R.o.onEnd && R.o.onEnd(R.res); return; }
-  for (const k in pressed) delete pressed[k]; mouse.click = false;
+  for (const k in pressed) delete pressed[k]; mouse.click = false; clearPads();
 }
 function bumps(dt) {
   const R = race, big = q => q.star > 0 || q.ram > 0; if (R.state === 'intro' || R.state === 'count' || R.state === 'wait') return;
@@ -236,11 +247,11 @@ function drawKart(k, dt) {
   const pitch = k.ground ? -Math.atan(P.slope[k.idx] * Math.cos(angd(k.h, P.th[k.idx])) + (k.onRamp ? .3 : 0)) : -clamp((k.vy || 0) * .018, -.3, .3); k.pit = lerp(k.pit || 0, pitch, Math.min(1, 10 * dt)); m.g.rotation.set(k.pit, k.h - k.vis + k.spinA, 0);
   m.inner.rotation.z = lerp(m.inner.rotation.z, k.bike ? k.steer * .3 + dir * .34 : -k.steer * .05 - dir * .1, 1 - Math.exp(-9 * dt)); m.inner.rotation.x = k.trick > 0 ? (1 - k.trick / .6) * -6.283 : 0; m.inner.position.y = k.trick > 0 ? Math.sin(k.trick / .6 * 3.14) : k.ground && k.v > 6 ? Math.abs(Math.sin(clock * 19 + k.n)) * .05 : 0;
   const cnt = dir ? -k.steer * .2 + dir * .5 : -k.steer * .4; for (const w of m.wheels) { w.m.rotation.x += k.v * dt / w.r; if (w.front) w.rotation.y = lerp(w.rotation.y, cnt, Math.min(1, 14 * dt)); } m.flag.rotation.y = Math.sin(clock * 9 + k.n) * .28 + k.vis * .6; m.drv.rotation.y = -k.steer * .3 - dir * .25; m.drv.rotation.z = -k.steer * .14 - dir * .16; m.mixer.update(dt);
-  k.bub.visible = (k.ward > 0 && (k.ward > 2 || !k.own || clock * 8 % 2 < 1)) || k.mirror > 0; k.ramM.visible = k.ram > 0; k.glide.visible = !!k.gliding; k.lanceM.visible = k.lance > 0; k.iceM.visible = k.freeze > 0; k.chickM.visible = k.chicken > 0; m.drv.visible = !(k.chicken > 0); k.flailM.visible = k.flail > 0; if (k.flail > 0) { const a = clock * 6.5; k.flailM.position.set(Math.sin(a) * 4.2, .2, Math.cos(a) * 4.2); }
+  k.bub.visible = (k.ward > 0 && (k.ward > 2 || !k.own || clock * 8 % 2 < 1)) || k.mirror > 0; k.ramM.visible = k.ram > 0; k.halo.visible = k.graceM > 0 && (k.graceM > 1 || clock * 8 % 2 < 1); k.glide.visible = !!k.gliding; k.lanceM.visible = k.lance > 0; k.iceM.visible = k.freeze > 0; k.chickM.visible = k.chicken > 0; m.drv.visible = !(k.chicken > 0); k.flailM.visible = k.flail > 0; if (k.flail > 0) { const a = clock * 6.5; k.flailM.position.set(Math.sin(a) * 4.2, .2, Math.cos(a) * 4.2); }
   if (k.gliding) { k.gl = Math.min(1, (k.gl || 0) + dt * 4); k.glide.scale.set(k.gl, k.gl, k.gl); k.glide.rotation.z = -k.steer * .12; } else k.gl = 0; m.g.visible = !(k.inv > 0 && k.spin <= 0 && k.fall <= 0 && clock * 14 % 2 < .8) && !(k.ghostly > 0 && clock * 20 % 2 < (k.me ? .5 : 1.2));
   const back = k.h - k.vis, bx = k.x - Math.sin(back) * 1.15 * k.scale, bz = k.z - Math.cos(back) * 1.15 * k.scale, cx = Math.cos(back), sz = -Math.sin(back), Q = Math.random, W = k.bike ? 0 : 1.15 * k.scale;
   for (const [i, s] of [[0, -1], [1, 1]]) { const p = [bx + cx * s * W, k.y + .09, bz + sz * s * W]; if (dir && k.ground && k.v > 12) { if (k.sk[i]) skids.add(k.sk[i], p, .17); k.sk[i] = p; } else k.sk[i] = null; if (k.bike) break; }
-  if (Math.hypot(k.x - camera.position.x, k.z - camera.position.z) > 130) return;
+  if (!R.split && Math.hypot(k.x - camera.position.x, k.z - camera.position.z) > 130) return;
   if (tier >= 0 && k.ground) for (const s of k.bike ? [0] : [-1, 1]) { const px = bx + cx * s * W, pz = bz + sz * s * W; dust.add(px, k.y + .25, pz, tier ? DRIFT_C[tier] : R.T.col.road2, tier ? .22 + tier * .07 : .28, .24, (Q() - .5) * 4 - Math.sin(k.th) * 5 - cx * dir * -3, 2 + Q() * (2 + tier * 1.6), (Q() - .5) * 4 - Math.cos(k.th) * 5 - sz * dir * -3, 12); if (tier && Q() < .4) dust.add(px, k.y + .3, pz, '#fff', .2, .2, (Q() - .5) * 9, 4, (Q() - .5) * 9, 16); }
   if (k.boost > 0 || k.ram > 0) for (const s of [-.5, .5]) dust.add(bx + cx * s, k.y + .7, bz + sz * s, Q() < .5 ? '#ffd24a' : '#ff6a2a', .5, .22, (Q() - .5) * 2, .5, (Q() - .5) * 2);
   if (k.star > 0 && Q() < .7) dust.add(k.x + (Q() - .5) * 3, k.y + Q() * 3, k.z + (Q() - .5) * 3, ['#ffe14d', '#ff6ad5', '#62e0ff', '#8dff72'][Q() * 4 | 0], .5, .5, 0, 2, 0); if (k.phoenix > 0 && Q() < .25) dust.add(k.x + (Q() - .5) * 2, k.y + 1, k.z + (Q() - .5) * 2, '#ff9a2a', .4, .5, 0, 3, 0);
@@ -250,19 +261,19 @@ function frame(dt) {
   const R = race; if (!R) return; clock += dt; for (const k of R.karts) drawKart(k, dt); dust.update(dt);
   if (R.crownM) { const k = R.karts.find(q => q.id === R.crown); R.crownM.visible = !!k && !k.out; if (k) { R.crownM.position.set(k.x, k.y + 4 * k.scale + Math.sin(clock * 3) * .25, k.z); R.crownM.rotation.y = clock * 2; } }
   if (R.ghost && R.o.ghost) { const g = R.o.ghost.p, f = R.t * 10, i = Math.min(f | 0, g.length / 4 - 2) * 4, u = Math.min(1, f - (f | 0)); if (i >= 0) { R.ghost.g.position.set(lerp(g[i], g[i + 4], u), lerp(g[i + 1], g[i + 5], u), lerp(g[i + 2], g[i + 6], u)); R.ghost.g.rotation.y = g[i + 3] + angd(g[i + 3], g[i + 7]) * u; } R.ghost.mixer.update(dt); }
+  if (R.split && R.state !== 'intro' && R.state !== 'wait') return frameSplit(dt);
   if (R.spect || (!R.human && R.mode !== 'attract' && !(R.hand && R.hand.local))) { const L = R.ranks.find(k => !k.out && !k.done) || R.ranks[0]; if (R.focus.out || R.focus.done || clock > (R.fk || 0)) { R.focus = L; R.fk = clock + 8; } }
   const F = R.focus, cp = camera.position, P = R.P, W = R.W; let fov = 62; camera.up.set(0, 1, 0);
   if (R.mode === 'attract') { const a = clock * .16, tx = F.x + Math.sin(a) * 17, tz = F.z + Math.cos(a) * 17, e = Math.min(1, 3 * dt); cp.set(lerp(cp.x, tx, e), lerp(cp.y, F.y + 6.5, e), lerp(cp.z, tz, e)); if (Math.hypot(cp.x - tx, cp.z - tz) > 60) cp.set(tx, F.y + 7, tz); camera.lookAt(F.x, F.y + 2, F.z); if (Math.floor(clock / 14) !== R.fk) { R.fk = Math.floor(clock / 14); R.focus = R.karts[Math.random() * R.karts.length | 0]; } }
-  else if (R.state === 'intro' || R.state === 'wait') { const s = R.state === 'wait' ? (clock * .4) % 2.6 : R.st, seg = s < 2.8 ? 0 : 1, i = Math.floor((seg ? .97 : .42) * P.N + s * 9) % P.N, v = W.at(i, seg ? -P.hw : P.hw * .9, seg ? 13 : 6), l = W.at(i + 26, 0, 3); cp.copy(v); camera.lookAt(l); }
+  else if (R.state === 'intro' || R.state === 'wait') { R.warm = (R.warm || 0) + 1; const s = R.state === 'wait' ? (Math.sin(clock * .25) + 1) * 1.5 + .3 : R.st, q = introCam(R, camera, s); R.far = q.far; camera.fov = 55; camera.updateProjectionMatrix(); hud.introFrame(s, R.state === 'wait' ? 0 : R.warm < 4 ? 1 : q.veil, q.far); }
   else if (R.hand && R.hand.local) { R.hand.view(camera, dt); fov = 50; }
   else if (R.state === 'end' || F.done) { const a = F.h + 2.6 + clock * .3; cp.lerp(new V3(F.x + Math.sin(a) * 8.5, F.y + 3.2, F.z + Math.cos(a) * 8.5), Math.min(1, 4 * dt)); camera.lookAt(F.x, F.y + 1.5, F.z); }
   else {
-    const back = keys.KeyR || keys.KeyC; if (F.fall <= 0) camYaw += angd(camYaw, F.h - F.drift * .16) * (1 - Math.exp(-(F.drift ? 5 : 7.5) * dt)); const y = camYaw + (back ? Math.PI : 0), D = 8.8 + (F.boost > 0 ? 1 : 0), sc = lerp(1, F.scale, .6), cy = F.y + 4.7 * sc; R.side = lerp(R.side || 0, F.drift * 1.1, 1 - Math.exp(-4 * dt));
-    if (F.fall <= 0) { F.cy = lerp(F.cy === undefined ? cy : F.cy, cy, 1 - Math.exp(-12 * dt)); cp.set(F.x - Math.sin(y) * D * sc + Math.cos(y) * R.side, F.cy, F.z - Math.cos(y) * D * sc - Math.sin(y) * R.side); } camera.lookAt(F.x + Math.sin(y) * 5, (F.cy || cy) - 2.7 * sc, F.z + Math.cos(y) * 5); fov = 62 + clamp(F.v / 60, 0, 1) * 8 + (F.boost > 0 || F.ram > 0 ? 11 : 0);
+    const S = { yaw: camYaw, side2: R.side || 0 }; fov = chaseCam(camera, S, F, dt, input(F.me ? F.dev : 'any').look); camYaw = S.yaw; R.side = S.side2;
   }
   if (shake > 0) { shake -= dt * 1.8; const q = Math.max(0, shake) * (R.hand && R.hand.local ? .2 : .5); cp.x += (Math.random() - .5) * q; cp.y += (Math.random() - .5) * q; cp.z += (Math.random() - .5) * q; }
   camFov = lerp(camFov, fov, Math.min(1, 5 * dt)); if (Math.abs(camera.fov - camFov) > .05) { camera.fov = camFov; camera.updateProjectionMatrix(); }
-  const top = R.hand && R.hand.local && R.state !== 'intro', st = sun.target.position; shadowBox(top ? 120 : 70); if (top) st.copy(R.hand.c); else if (R.state === 'intro' || R.state === 'wait') st.copy(cp); else st.set(F.x, F.y, F.z); sun.position.copy(st).add(new V3(70, 130, 60)); sun.castShadow = OPT.shadows;
+  const top = R.hand && R.hand.local && R.state !== 'intro', st = sun.target.position; const intro = R.state === 'intro' || R.state === 'wait'; shadowBox(intro && R.far ? 250 : top ? 120 : 70); if (top) st.copy(R.hand.c); else if (intro && R.far) st.set(W.c[0], P.py[0], W.c[1]); else if (intro && R.st < introLen(R) - 2.6) st.copy(W.haz[0].g.position); else st.set(F.x, F.y, F.z); sun.position.copy(st).add(new V3(70, 130, 60)); sun.castShadow = OPT.shadows;
   W.update(dt, clock, cp); Sound.engine(R.human && R.state !== 'intro' && !R.human.out ? R.human : null); renderer.render(scene, camera);
 }
 function advance(dt) { const n = Math.max(1, Math.ceil(dt * 60 - .01)); for (let i = 0; i < n && race; i++) stepRace(dt / n); }

@@ -14,11 +14,11 @@
 <canvas id="view"></canvas>
 
 <div id="hud">
-  <div id="hexo"></div><div id="ashv"></div>
-  <div class="rd" id="slot"></div><div class="rd" id="chg"></div><div class="rd" id="pos"></div>
-  <div id="stat"></div><ol id="ord"></ol><canvas id="mm" width="420" height="420"></canvas><div id="feed"></div>
+  <div class="r0" id="hexo"></div><div class="r1" id="hexo2"></div><div id="ashv"></div>
+  <div class="rd r0" id="slot"></div><div class="rd r0" id="chg"></div><div class="rd r0" id="pos"></div><div class="r1" id="slot2"></div><div class="r1" id="chg2"></div><div class="r1" id="pos2"></div><div class="r1" id="stat2"></div><div class="r1" id="relics2"></div><div class="r1" id="warn2">Behind you!</div>
+  <div class="r0" id="stat"></div><ol id="ord"></ol><canvas id="mm" width="420" height="420"></canvas><div id="feed"></div>
   <div class="gd" id="purse"></div><div class="gd" id="spells"></div><div class="gd" id="combo"></div>
-  <div id="pops"></div><div id="toast"></div><div id="big"></div><div id="warn">Behind you!</div><div id="intro"></div><div id="waitm">Waiting for the other riders</div><div id="fl"></div>
+  <div id="pins"></div><div id="veil"></div><div id="pops"></div><div id="duel"></div><div class="rd r0" id="relics"></div><div id="cupcard"></div><div id="evb"></div><div id="toast"></div><div id="toast2"></div><div id="big"></div><div id="big2"></div><div class="r0" id="warn">Behind you!</div><div id="intro"></div><div id="waitm">Waiting for the other riders</div><div id="fl"></div>
 </div>
 <div id="touch"><button data-k="ArrowLeft" style="left:16px">Left</button><button data-k="ArrowRight" style="left:94px">Right</button><button data-k="KeyE" style="right:94px">Item</button><button data-k="Space" style="right:16px">Drift</button><button data-k="Escape" style="right:16px;bottom:100px">Menu</button></div>
 
@@ -26,14 +26,16 @@
   <div id="post">
     <div id="logo"><i></i><i></i><h1>Raceway<br>Realm</h1></div>
     <nav>
-      <button data-go="cup">Grand Tourney</button><button data-go="race">Single Race</button><button data-go="net">Ride with Friends</button><button data-go="god">Be the Hand of God</button><button data-go="trial">Time Trial</button><button data-go="how">The Almanack</button><button data-go="opts">Settings</button>
+      <button data-go="cup">Grand Tourney</button><button data-go="race">Single Race</button><button data-go="duo">Two Players</button><button data-go="net">Ride with Friends</button><button data-go="duel">Defy the Hand</button><button data-go="god">Be the Hand of God</button><button data-go="siege">Hold the Road</button><button data-go="trial">Time Trial</button><button data-go="how">The Almanack</button><button data-go="opts">Settings</button>
     </nav>
   </div>
   <article class="sheet" id="crier"></article>
 </section>
 
+<section class="scr hall" id="duo"><header><h2>Two Players</h2><button class="plank go" id="dgo">Choose your riders</button><button class="plank" data-back>Back</button></header><div id="duob"></div></section>
+
 <section class="scr hall" id="rider">
-  <header><h2>The Muster Roll</h2><div class="seg" id="cls" role="group" aria-label="Speed"></div><button class="plank go" id="ride">Ride on</button></header>
+  <header><h2 id="rtit">The Muster Roll</h2><div class="seg" id="cls" role="group" aria-label="Speed"></div><button class="plank go" id="ride">Ride on</button></header>
   <div class="cols2"><div><div id="faces"></div><h3 class="sub">The cart shed</h3><div id="karts"></div></div><aside class="sheet poster" id="who"></aside></div>
 </section>
 
@@ -74,6 +76,9 @@
 <script src="rules.js"></script>
 <script src="items.js"></script>
 <script src="hand.js"></script>
+<script src="events.js"></script>
+<script src="siege.js"></script>
+<script src="duo.js"></script>
 <script src="net.js"></script>
 <script src="game.js"></script>
 <script src="ui.js"></script>

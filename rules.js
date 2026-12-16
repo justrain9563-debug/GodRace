@@ -24,7 +24,7 @@ function compareKarts(a, b) {
 function knockOut(k) { if (k.out || k.done) return; k.out = true; k.outT = race.t; k.item = null; k.roll = 0; k.drift = 0; dust.burst(k.x, k.y + 1.5, k.z, [k.r.color, '#fff', '#5b4a44'], 40, 16, 1.2); near3(k, 'boom', .7); hud.out(k); if (k.me && race.mode !== 'attract') { k.auto = true; race.spect = true; } }
 
 function stepRules(dt) { // host decides, everyone else just shows it
-  const R = race, r = R.rule, tw = R.twist; if (R.state !== 'race' || R.mode === 'attract') return; const live = R.karts.filter(k => !k.out && !k.done);
+  const R = race, r = R.rule, tw = R.twist; if (R.state !== 'race' || R.mode === 'attract') return; if (R.sg) return stepSiege(dt); const live = R.karts.filter(k => !k.out && !k.done);
   for (const k of live) if (k.own) {
     if (r.clock) { k.clock -= dt; for (const g of R.W.gates) { let q = k.idx - g.i; if (q < -R.P.N / 2) q += R.P.N; if (q > R.P.N / 2) q -= R.P.N; if (q >= 0 && q < 5 && k.gateI !== g.i) { k.gateI = g.i; if (Math.abs(k.d - g.d) < 4.8 && k.y < k.gy + 5) { k.clock += R.gateAdd; if (k.me) { Sound.fx('got'); hud.points('+' + R.gateAdd.toFixed(0) + 's', ''); } dust.burst(k.x, k.y + 2, k.z, ['#ffd84a', '#fff'], 14, 9, .5); } } } if (k.clock <= 0) emit({ t: 'out', id: k.id }); if (k.me && k.clock < 5 && Math.ceil(k.clock) !== k.ck) { k.ck = Math.ceil(k.clock); Sound.fx('tick', .7); } }
     if (r.score === 'seconds' && R.crown === k.id) k.score += dt * (tw.mult || 1);
