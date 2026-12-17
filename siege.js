@@ -35,7 +35,7 @@ const bandGeo = () => GEO.twband || (GEO.twband = merge([part(tor(2.45, .2), GOL
 function siegeStart() { const R = race; R.sg = { n: 1, ph: 'build', left: SG_BUILD, gate: SG_GATE, tw: [], k: 'spikes', pick: null, through: 0, held: 0, seq: 0, stopped: 0 }; R.relics = []; R.karts.forEach(k => { k.top0 = k.top; }); if (R.hand) R.hand.coins = 32; siegeLine(); }
 const sgHp = k => 2 + Math.floor(race.sg.n * .6 + race.sg.n ** 2 * .11) + (k.human ? 2 : 0);
 function siegeLine() { // everyone back behind the start
-  const R = race, P = R.P, s = R.sg; s.left0 = s.left; R.zones.forEach(dropZone); R.zones = []; R.proj.forEach(p => R.G.remove(p.m)); R.proj = []; s.through = 0;
+  const R = race, P = R.P, s = R.sg; s.left0 = s.left; R.zones.forEach(dropZone); R.zones = []; R.proj.forEach(p => R.G.remove(p.rig)); R.proj = []; s.through = 0;
   for (const k of R.karts) {
     const off = 7 + k.n * 4.2, i = (P.N - Math.round(off / STEP)) % P.N, lat = (k.n % 2 ? 1 : -1) * 4.2, v = R.W.at(i, lat); for (const q of TM) k[q] = 0;
     Object.assign(k, { x: v.x, y: v.y, z: v.z, gy: v.y, d: lat, idx: i, prog: -Math.round(off / STEP), along: 0, v: 0, vy: 0, h: P.th[i], th: P.th[i], ex: 0, ez: 0, steer: 0, ground: true, gliding: false, canTrick: false, tricked: 0, lap: 1, lapT: [], lapStart: R.t, spin: 0, spinA: 0, fall: 0, held: 0, ram: 0, hookT: 0, drift: 0, charge: 0, tier: 0, air: 0, item: null, uses: 0, roll: 0, out: false, done: false, gone: undefined, stuck: 0, aiD: 0, visD: 0, net: null, cy: undefined, auto: false, hearts: sgHp(k), top: k.top0 * (1 + (s.n - 1) * .018) });
@@ -46,9 +46,9 @@ function siegeLine() { // everyone back behind the start
 function siegeEvent(m) {
   const R = race, s = R.sg, h = R.hand; if (!s) return; const t = s.tw.find(q => q.id === m.id);
   if (m.t === 'tw') { const D = TOWERS[m.k]; if (!D || s.tw.length >= 60 || t || ![m.x, m.z].every(Number.isFinite)) return; const i = clamp(m.i | 0, 0, R.P.N - 1), o = { id: String(m.id), k: m.k, lv: 1, i, cd: 1, hit: new Map(), g: towerMesh(m.k, 'live'), x: +m.x, z: +m.z }, q = { x: o.x, z: o.z, idx: i }; locate(q, 1); o.d = q.d; o.y = R.P.py[i]; o.g.position.set(o.x, o.y - (D.road ? 0 : .9), o.z); o.g.rotation.y = R.P.th[i];
-    if (!D.road && !R.T.terrain) { const b = model('hex_grass', 5); b.position.y = -.9; o.g.add(b); } if (m.k === 'axe') { o.hz = makeHazard('axe', i, i * .7, R.W, R.T, R.P); o.g.add(new THREE.Group()); R.G.add(o.hz.g); } R.G.add(o.g); s.tw.push(o); dust.burst(o.x, o.y + 2, o.z, ['#fff', R.T.col.road2, GOLD], 16, 9, .9); near3(o, 'slam', .5); if (h && !h.local) hud.feed(`The Hand builds a ${D.name}`); }
+    if (!D.road && !R.T.terrain) { const b = model('hex_grass', 5); b.position.y = -.9; o.g.add(b); } if (m.k === 'axe') { o.hz = makeHazard('axe', i, i * .7, R.W, R.T, R.P); o.g.add(new THREE.Group()); R.G.add(o.hz.rig); } rigTo(rigUp(o.g), i); s.tw.push(o); dust.burst(o.x, o.y + 2, o.z, ['#fff', R.T.col.road2, GOLD], 16, 9, .9); near3(o, 'slam', .5); if (h && !h.local) hud.feed(`The Hand builds a ${D.name}`); }
   if (m.t === 'tu' && t && t.lv < 3) { t.lv++; const b = new THREE.Mesh(bandGeo(), MAT.vc); b.position.y = TOWERS[t.k].road ? .15 : t.lv === 2 ? 1.2 : 3.2; if (TOWERS[t.k].road) b.scale.setScalar(.8 + t.lv * .25); t.g.add(b); dust.burst(t.x, t.y + 5, t.z, ['#ffe27a', '#fff'], 16, 9, .6); near3(t, 'got', .6); }
-  if (m.t === 'ts' && t) { R.G.remove(t.g); if (t.hz) R.G.remove(t.hz.g); s.tw = s.tw.filter(q => q !== t); if (s.pick === t) s.pick = null; dust.burst(t.x, t.y + 2, t.z, ['#fff', '#8d8678'], 14, 8, .8); }
+  if (m.t === 'ts' && t) { R.G.remove(t.g.parent); if (t.hz) R.G.remove(t.hz.rig); s.tw = s.tw.filter(q => q !== t); if (s.pick === t) s.pick = null; dust.burst(t.x, t.y + 2, t.z, ['#fff', '#8d8678'], 14, 8, .8); }
   if (m.t === 'sgo' && s.ph === 'build') s.left = Math.min(s.left, 3);
   if (m.t === 'sg') {
     if (Number.isFinite(m.gate)) s.gate = m.gate; s.ph = m.ph;
@@ -57,7 +57,7 @@ function siegeEvent(m) {
     if (m.ph === 'build') { s.n = m.n | 0; s.left = SG_BUILD; siegeLine(); hud.toast(h && h.local ? 'Build' : 'Back to the line'); Sound.fx('drum', .7); }
   }
 }
-const siegeLimit = () => race.P.N * STEP / race.cls.speed * 2.3 + 12;
+const siegeLimit = () => race.P.N * STEP / race.cls.speed / (race.cls.pace || 1) * 2.3 + 12;
 function siegeFin(k) { const R = race, s = R.sg; s.through++; s.gate = Math.max(0, s.gate - 1); hud.feed(`${k.name} got through`); dust.burst(k.x, k.y + 3, k.z, ['#ffd24a', '#b3283f', '#fff'], 18, 11, .7); Sound.fx('slam', .7); if (k.me) { k.auto = true; k.item = null; k.roll = 0; hud.big('Through!'); Sound.fx('win'); k.m.play('Cheer'); } }
 function stepSiege(dt) { // rounds, towers and what they do
   const R = race, s = R.sg, h = R.hand, P = R.P, N = P.N, boss = h && (h.local || h.ai); if (s.left > 0) { const a = Math.ceil(s.left); s.left -= dt; if (s.ph === 'build' && a <= 5 && Math.ceil(s.left) !== a) Sound.fx('tick', .6); }
@@ -84,7 +84,8 @@ function siegeOut(h) { h.coins += 2; h.score += 5; }
 
 // ---------- where things may stand
 function siegeSpot(k, x, z) {
-  const R = race, P = R.P, N = P.N, D = TOWERS[k], i = R.hand.idxOf(x, z), dd = (x - P.px[i]) * P.rx[i] + (z - P.pz[i]) * P.rz[i], d = D.mid ? 0 : D.road ? clamp(dd, -P.hw + D.r * .7, P.hw - D.r * .7) : (dd < 0 ? -1 : 1) * (P.edge + 5), v = R.W.at(i, d), far = (a, b) => { const q = Math.abs(a - b) % N; return Math.min(q, N - q); }; let no = '';
+  const R = race, P = R.P, N = P.N, D = TOWERS[k], i = R.hand.idxOf(x, z, R.hand.local ? R.hand.ri : -1), dd = (x - P.px[i]) * P.rx[i] + (z - P.pz[i]) * P.rz[i], d = D.mid ? 0 : D.road ? clamp(dd, -P.hw + D.r * .7, P.hw - D.r * .7) : (dd < 0 ? -1 : 1) * (P.edge + 5), v = R.W.at(i, d), far = (a, b) => { const q = Math.abs(a - b) % N; return Math.min(q, N - q); }; let no = '';
+  if (P.tun[i]) no = 'You cannot build underground'; else if (P.gap[i] || P.lip[i]) no = 'Too close to the cannon'; else
   if (i > N - 28 || i < 10) no = 'Too close to the start'; else if (R.sg.tw.some(t => Math.hypot(t.x - v.x, t.z - v.z) < (TOWERS[t.k].pad + D.pad) * .95 || (D.mid && TOWERS[t.k].road && far(t.i, i) < 4) || (D.road && TOWERS[t.k].mid && far(t.i, i) < 4))) no = 'Something already stands there';
   else if (D.road && R.W.haz.some(q => far(q.i, i) < 5)) no = 'The road is busy there'; else if (D.road && R.W.ramps.some(q => far(q.i - q.len / 2, i) < q.len / 2 + 3)) no = 'Not on a ramp';
   else if (!D.road) for (let j = 0; j < N; j += 2) if (far(j, i) > 8 && Math.hypot(P.px[j] - v.x, P.pz[j] - v.z) < P.edge + 3) { no = 'No room there'; break; }
@@ -99,7 +100,7 @@ function siegeHand(h, dt, go) {
   const D = TOWERS[s.k], build = s.ph === 'build'; let p = null, over = null; h.sel = 'slap'; if (build) { over = s.tw.find(t => Math.hypot(t.x - h.ax, t.z - h.az) < (TOWERS[t.k].road ? 3 : 4.5)); p = siegeSpot(s.k, h.ax, h.az); }
   if (click) { if (!build) { if (s.ph === 'run' && h.can('slap')) h.release('slap', false); } else if (over) { s.pick = over; Sound.fx('ok'); } else if (p.no) { hud.toast(p.no); Sound.fx('back', .6); } else if (h.coins < D.cost) { hud.toast(`${D.name} costs ${D.cost} coins`); Sound.fx('back', .6); } else { s.pick = null; siegeBuild(h, s.k, p); } }
   if (I.up && s.pick) siegeUp(h, s.pick); if (I.sell && s.pick && build) siegeSell(h, s.pick); if (I.send && build) emit({ t: 'sgo' });
-  if (s.gk !== s.k) { if (s.ghost) R.G.remove(s.ghost); s.ghost = towerMesh(s.k); s.gk = s.k; R.G.add(s.ghost); } s.gv = s.ghost.visible = build && go && !over && !p.no && h.coins >= D.cost; if (build) { s.ghost.position.set(p.x, p.y - (D.road ? 0 : .9), p.z); s.ghost.rotation.y = R.P.th[p.i]; s.ghost.scale.setScalar(.94 + Math.sin(clock * 5) * .05); }
+  if (s.gk !== s.k) { s.gr = s.gr || rigUp(new THREE.Group()); if (s.ghost) s.gr.remove(s.ghost); s.ghost = towerMesh(s.k); s.gk = s.k; s.gr.add(s.ghost); } s.gv = s.ghost.visible = build && go && !over && !p.no && h.coins >= D.cost; if (build) { s.ghost.position.set(p.x, p.y - (D.road ? 0 : .9), p.z); s.ghost.rotation.y = R.P.th[p.i]; rigTo(s.gr, p.i); s.ghost.scale.setScalar(.94 + Math.sin(clock * 5) * .05); }
   const q = over || (s.pick && build ? s.pick : null), at = !build ? { x: h.ax, y: h.ay, z: h.az } : q || p; h.ret.position.set(at.x, at.y + .4, at.z); h.ret.scale.setScalar(!build ? h.reach('slap') : q ? reachT(q) : Math.max(D.r, D.pad)); h.ret.material.color.set(!build ? h.can('slap') ? '#ffd24a' : '#8a7a70' : q ? '#8fd4ff' : p.no ? '#e0301e' : h.coins < D.cost ? '#8a7a70' : '#ffd24a');
 }
 // the game building, when you would rather ride

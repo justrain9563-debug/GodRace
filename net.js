@@ -1,21 +1,39 @@
-// Online play. One player hosts; everyone else connects straight to them (WebRTC, introduced by the free PeerJS service).
+// Online play. One player hosts and the others send them everything through the relay in server.js.
+// If the page came from somewhere without a relay (a plain static host, or a file), players connect straight to each other
+// instead (WebRTC, introduced by the free PeerJS service). That only works when their routers allow it.
 // The host runs the AI riders and the rules. Each player runs their own cart.
 const Net = {
   on: false, host: false, id: null, code: '', peer: null, conns: new Map(), players: [], cfg: null, seq: 0,
-  send(m, except) { if (!this.on) return; if (this.host) { for (const [id, c] of this.conns) if (id !== except && c.open) c.send(m); } else if (this.link && this.link.open) this.link.send(m); },
+  send(m, except) { if (!this.on) return; if (this.ws) { const u = m.t === 'k' || m.t === 'hand' ? 'u' : 'r'; if (this.ws.readyState !== 1 || (u === 'u' && this.ws.bufferedAmount > 32768)) return; return this.ws.send(u + (this.host ? '*' + (except || '') + '|' : '') + JSON.stringify(m)); } if (this.host) { for (const [id, c] of this.conns) if (id !== except && c.open) c.send(m); } else if (this.link && this.link.open) this.link.send(m); },
   code5() { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', b = crypto.getRandomValues(new Uint8Array(5)); return [...b].map(x => A[x % A.length]).join(''); },
   peerId: c => 'godrace-realm-' + c.toLowerCase(),
-  create(me, cb) {
+  async relay() { // is there one where this page came from?
+    if (this.has === undefined) { if (!/^http/.test(location.protocol)) return this.has = false; try { const r = await fetch('relay', { cache: 'no-store' }); this.has = r.ok && (await r.text()) === 'relay'; } catch { return false; } } return this.has;
+  },
+  dial(as) { const u = new URL('relay', location.href); u.protocol = u.protocol.replace('http', 'ws'); u.search = '?as=' + as + '&code=' + this.code; return new WebSocket(u); },
+  async create(me, cb) {
+    const R = await this.relay(); if (!R) return this.createDirect(me, cb); this.close(); this.host = true; this.code = this.code5(); const w = this.ws = this.dial('host'), mine = () => this.ws === w;
+    w.onmessage = e => { if (!mine()) return; const d = String(e.data); if (d === '!ok') { this.on = true; this.id = 'host'; this.players = [{ ...me, id: 'host', host: true }]; return cb(null); } if (d[0] === '!') { this.close(); return cb(d === '!taken' ? 'That code is taken, try again.' : 'The inn is full tonight. Try again in a minute.'); }
+      if (d[0] === '+') { const id = d.slice(1); this.conns.set(id, { open: true }); return w.send('r' + id + '|' + JSON.stringify({ t: 'you', id })); } if (d[0] === '-') return this.drop(d.slice(1)); const i = d.indexOf('|'); let m; try { m = JSON.parse(d.slice(i + 1)); } catch { return; } if (this.conns.has(d.slice(0, i))) this.fromClient(d.slice(0, i), m); };
+    w.onclose = () => { if (!mine()) return; const was = this.on; this.close(); if (was) Lobby.lost('The connection to the server dropped, so the lobby is closed.'); else cb('Could not reach the game server. Try again in a minute.'); };
+  },
+  createDirect(me, cb) {
     this.close(); this.host = true; this.code = this.code5(); const p = this.peer = new Peer(this.peerId(this.code)); p.on('open', () => { this.on = true; this.id = 'host'; this.players = [{ ...me, id: 'host', host: true }]; cb(null); });
     p.on('error', e => { if (!this.on) { this.close(); cb(e.type === 'unavailable-id' ? 'That code is taken, try again.' : 'Could not reach the matchmaking service. Check your connection.'); } }); p.on('disconnected', () => { if (this.peer === p && !p.destroyed) setTimeout(() => { try { p.reconnect(); } catch { } }, 1500); });
     p.on('connection', c => { c.on('open', () => { if (this.conns.size >= 8) { c.send({ t: 'no', why: 'That lobby is full.' }); return setTimeout(() => c.close(), 400); } const id = 'p' + (++this.seq); this.conns.set(id, c); c.pid = id; c.send({ t: 'you', id }); }); c.on('data', m => this.fromClient(c.pid, m)); c.on('close', () => this.drop(c.pid)); c.on('error', () => this.drop(c.pid)); });
   },
-  join(code, me, cb) {
-    this.close(); this.code = code.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5); if (this.code.length < 5) return cb('Codes are five letters or numbers.'); const p = this.peer = new Peer(); let ok = false; const fail = m => { if (!ok) { ok = true; this.close(); cb(m); } }; setTimeout(() => fail('No answer from that lobby. Check the code, and that the host is still there.'), 15000);
+  async join(code, me, cb) {
+    this.close(); code = code.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5); if (code.length < 5) return cb('Codes are five letters or numbers.'); const R = await this.relay(); this.code = code; if (!R) return this.joinDirect(me, cb);
+    const w = this.ws = this.dial('guest'), mine = () => this.ws === w;
+    w.onmessage = e => { if (!mine()) return; const d = String(e.data); if (d === '!ok') return; if (d[0] === '!') { this.close(); return cb(d === '!none' ? 'No lobby has that code. Check it with your friend, and that their lobby is still open.' : d === '!full' ? 'That lobby is full.' : 'That code did not work.'); } let m; try { m = JSON.parse(d); } catch { return; } if (!m || typeof m !== 'object') return; if (m.t === 'you' && !this.on) { this.on = true; this.id = String(m.id); this.send({ t: 'hi', me }); return cb(null); } if (this.on) this.fromHost(m); };
+    w.onclose = e => { if (!mine()) return; const was = this.on; this.close(); if (was) Lobby.lost(e.code === 4001 ? 'The host has left, so the lobby is closed.' : 'The connection dropped. You can join again with the same code.'); else cb('Could not reach the game server. Try again in a minute.'); };
+  },
+  joinDirect(me, cb) {
+    const p = this.peer = new Peer(); let ok = false; const fail = m => { if (!ok) { ok = true; this.close(); cb(m); } }; setTimeout(() => fail('No answer from that lobby. Check the code, and that the host is still there.'), 15000);
     p.on('error', e => fail(e.type === 'peer-unavailable' ? 'No lobby has that code.' : 'Could not connect. A strict firewall can block this.')); p.on('open', () => { const c = this.link = p.connect(this.peerId(this.code), { reliable: true, serialization: 'json' }); c.on('data', m => { if (!m || typeof m !== 'object') return; if (m.t === 'no') return fail(String(m.why).slice(0, 80)); if (m.t === 'you') { if (ok) return; ok = true; this.on = true; this.id = String(m.id); c.send({ t: 'hi', me }); return cb(null); } this.fromHost(m); }); c.on('close', () => { if (this.on) { this.close(); Lobby.lost('The host has left, so the lobby is closed.'); } }); });
   },
-  close() { const p = this.peer; this.on = false; this.host = false; this.conns = new Map(); this.link = null; this.players = []; this.peer = null; this.id = null; if (p) try { p.destroy(); } catch { } },
-  clean: p => ({ name: String(p.name || 'Rider').replace(/[^\p{L}\p{N} '\-.]/gu, '').trim().slice(0, 14) || 'Rider', racer: clamp(p.racer | 0, 0, RACERS.length - 1), kart: clamp(p.kart | 0, 0, KARTS.length - 1), role: p.role === 'hand' ? 'hand' : 'ride' }),
+  close() { const p = this.peer, w = this.ws; this.ws = null; if (w) try { w.close(); } catch { } this.on = false; this.host = false; this.conns = new Map(); this.link = null; this.players = []; this.peer = null; this.id = null; if (p) try { p.destroy(); } catch { } },
+  clean: p => ({ name: String(p.name || 'Rider').replace(/[^\p{L}\p{N} '\-.]/gu, '').trim().slice(0, 14) || 'Rider', racer: clamp(p.racer | 0, 0, RACERS.length - 1), kart: clamp(p.kart | 0, 0, KARTS.length - 1), role: p.role === 'hand' ? 'hand' : 'ride', look: cleanLook(p.look) }),
   drop(id) { if (!this.conns.delete(id)) return; const p = this.players.find(q => q.id === id); this.players = this.players.filter(q => q.id !== id); if (p) { this.say(p.name + ' has left'); this.left(id); this.send({ t: 'left', id }); } this.sync(); },
   left(id) { const R = race; if (!R || R.mode === 'attract') return; R.karts.forEach(k => { if (k.owner === id) { if (R.host) { k.own = true; k.gone = undefined; k.human = false; k.net = null; } } }); if (R.hand && R.handOwner === id) R.hand.ai = R.host; },
   say(s) { this.send({ t: 'chat', s }); Lobby.chat(s); },
@@ -31,7 +49,7 @@ const Net = {
       case 'hand': if (!R || R.handOwner !== id) return; this.handIn(m); return this.send(m, id);
       case 'zone': if (m.z && m.z.by === 'M' && (!R || R.handOwner !== id)) return; onEvent(m); return this.send(m, id);
       case 'monster': case 'hanim': case 'tier': case 'stun': case 'tw': case 'tu': case 'ts': case 'sgo': if (!R || R.handOwner !== id) return; onEvent(m); return this.send(m, id);
-      case 'use': case 'zx': case 'hit': case 'bounce': case 'fin': case 'out': case 'relic': case 'fire': if (R) { if (/use|fin|out|relic|fire/.test(m.t)) { const k = R.karts.find(q => q.id === m.id); if (!k || k.owner !== id) return; } delete m.next; onEvent(m); this.send(m, id); } return;
+      case 'use': case 'zx': case 'hit': case 'bounce': case 'fin': case 'out': case 'relic': case 'fire': case 'honk': case 'smash': if (R) { if (/use|fin|out|relic|fire|honk|smash/.test(m.t)) { const k = R.karts.find(q => q.id === m.id); if (!k || k.owner !== id) return; } delete m.next; onEvent(m); this.send(m, id); } return;
     }
   },
   fromHost(m) { // client side
@@ -39,7 +57,7 @@ const Net = {
       case 'lobby': this.players = (Array.isArray(m.players) ? m.players : []).slice(0, 9).map(p => ({ ...this.clean(p), id: String(p.id), host: !!p.host })); this.cfg = m.cfg; return Lobby.draw();
       case 'chat': return Lobby.chat(String(m.s).slice(0, 150)); case 'start': return Lobby.begin(m.o); case 'go': if (race) { race.state = 'intro'; race.st = 0; race.ht = 0; hud.wait(false); } return;
       case 'k': return unpackKarts(m.s); case 'hand': return this.handIn(m); case 'left': return this.left(m.id); case 'table': return Lobby.table(m); case 'lobbyview': return Lobby.back();
-      case 'use': case 'zone': case 'zx': case 'hit': case 'bounce': case 'fin': case 'out': case 'crown': case 'end': case 'monster': case 'hanim': case 'tier': case 'relic': case 'armed': case 'fire': case 'stun': case 'tw': case 'tu': case 'ts': case 'sgo': case 'sg': return onEvent(m);
+      case 'use': case 'zone': case 'zx': case 'hit': case 'bounce': case 'fin': case 'out': case 'crown': case 'end': case 'monster': case 'hanim': case 'tier': case 'relic': case 'armed': case 'fire': case 'stun': case 'tw': case 'tu': case 'ts': case 'sgo': case 'sg': case 'honk': case 'smash': case 'bomb': return onEvent(m);
     }
   },
   handIn(m) { const h = race && race.hand; if (!h || h.local || ![m.x, m.y, m.z].every(Number.isFinite)) return; h.remote = { x: m.x, y: m.y, z: m.z, p: m.p }; h.score = m.s | 0; h.hits = m.n | 0; h.best = m.b | 0; h.casts = m.c | 0; h.tier = clamp(m.r | 0, 1, 6); if ((m.o || null) !== h.heldKey && (!m.o || SPELLS[m.o])) h.hold(m.o || null); },

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Raceway Realm</title>
-<meta name="description" content="A 3D medieval kart racer. Fourteen riders, twelve carts and bikes, twenty-four maps, online lobbies, and a giant Hand of God that throws things at you.">
+<meta name="description" content="A 3D medieval kart racer. Twenty riders, twelve carts and bikes, twenty-four maps, online lobbies, and a giant Hand of God that throws things at you.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='none' stroke='%237a4c27' stroke-width='5'/%3E%3Cpath d='M16 4v24M4 16h24M7.500 7.500l17 17M24.500 7.500l-17 17' stroke='%239a6638' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23b98a1e'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&family=IM+Fell+English:ital@0;1&family=Almendra:ital,wght@0,400;0,700;1,700&display=swap">
@@ -25,23 +25,26 @@
 <section class="scr" id="main">
   <div id="post">
     <div id="logo"><i></i><i></i><h1>Raceway<br>Realm</h1></div>
-    <nav>
-      <button data-go="cup">Grand Tourney</button><button data-go="race">Single Race</button><button data-go="duo">Two Players</button><button data-go="net">Ride with Friends</button><button data-go="duel">Defy the Hand</button><button data-go="god">Be the Hand of God</button><button data-go="siege">Hold the Road</button><button data-go="trial">Time Trial</button><button data-go="how">The Almanack</button><button data-go="opts">Settings</button>
-    </nav>
+    <nav id="nav"></nav><p id="hint"></p>
   </div>
   <article class="sheet" id="crier"></article>
 </section>
 
-<section class="scr hall" id="duo"><header><h2>Two Players</h2><button class="plank go" id="dgo">Choose your riders</button><button class="plank" data-back>Back</button></header><div id="duob"></div></section>
+<section class="scr hall" id="duo"><header><h2 id="dtit">Two Players</h2><button class="plank go" id="dgo">Choose your riders</button><button class="plank" data-back>Back</button></header><div id="duob"></div></section>
 
 <section class="scr hall" id="rider">
-  <header><h2 id="rtit">The Muster Roll</h2><div class="seg" id="cls" role="group" aria-label="Speed"></div><button class="plank go" id="ride">Ride on</button></header>
+  <header><h2 id="rtit">The Muster Roll</h2><button class="plank go" id="ride">Ride on</button><button class="plank" data-back>Back</button></header>
   <div class="cols2"><div><div id="faces"></div><h3 class="sub">The cart shed</h3><div id="karts"></div></div><aside class="sheet poster" id="who"></aside></div>
 </section>
 
 <section class="scr hall" id="atlas">
-  <header><h2 id="atit"></h2><button class="plank" id="rnd">Let fate choose</button><button class="plank" data-back>Back</button></header>
+  <header><h2 id="atit"></h2><div class="seg" id="cls" role="group" aria-label="Speed"></div><button class="plank" id="rnd">Let fate choose</button><button class="plank" data-back>Back</button></header>
   <div class="cols2 wide"><div id="map" class="sheet"></div><aside class="sheet" id="info"></aside></div>
+</section>
+
+<section class="scr hall" id="shop">
+  <header><h2>The Outfitter</h2><div class="seg" id="wfor"></div><div id="coins"></div><button class="plank" data-back>Back</button></header>
+  <div class="cols2"><div><div class="seg" id="wtabs"></div><div id="wares"></div></div><aside class="sheet poster" id="fit"><p id="wsay">Coins from every race end up here. Look around.</p></aside></div>
 </section>
 
 <section class="scr hall" id="lobby"><header><h2>The Crooked Axle</h2><button class="plank" data-back>Leave</button></header><div id="inn"></div></section>
@@ -58,7 +61,7 @@
   <div class="sheet set">
     <label for="omus">Music <input type="range" id="omus" min="0" max="1" step=".05"></label><label for="osfx">Sounds <input type="range" id="osfx" min="0" max="1" step=".05"></label>
     <label for="oas"><input type="checkbox" id="oas"> Steering help near the edges</label><label for="osh"><input type="checkbox" id="osh"> Shadows (turn off if the game runs slowly)</label>
-    <p>Characters, buildings and scenery by Kay Lousberg (KayKit), given to the public domain. Online play uses PeerJS.</p>
+    <p>Characters, buildings and scenery by Kay Lousberg (KayKit). Sea life and wrecks by Quaternius, Kenney, MiniPoly, Mohabins and iPoly3D. All given to the public domain. Online play uses PeerJS.</p>
   </div>
 </section>
 
@@ -69,18 +72,24 @@
 <script src="lib/SkeletonUtils.js"></script>
 <script src="lib/peerjs.min.js"></script>
 <script src="lib/assets.js"></script>
+<script src="lib/assets2.js"></script>
 <script src="tracks.js"></script>
+<script src="maps.js"></script>
 <script src="models.js"></script>
 <script src="audio.js"></script>
 <script src="world.js"></script>
 <script src="rules.js"></script>
+<script src="fx.js"></script>
 <script src="items.js"></script>
+<script src="powers.js"></script>
+<script src="shop.js"></script>
 <script src="hand.js"></script>
 <script src="events.js"></script>
 <script src="siege.js"></script>
 <script src="duo.js"></script>
 <script src="net.js"></script>
 <script src="game.js"></script>
+<script src="menu.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>
