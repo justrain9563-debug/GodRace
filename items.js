@@ -115,7 +115,7 @@ const near3 = (p, s, v = 1) => { const f = race.focus; if (!f) return; const d =
 // ---------- using an item
 const OWN_ODDS = [.1, .13, .15, .17, .19, .2, .2, .2];
 function pickItem(k, common) {
-  if (!common && !race.sg && !race.boss && race.t > 5 && Math.random() < OWN_ODDS[clamp(race.order.indexOf(k), 0, 7)]) return RACERS[k.racer].power; if (race.arena) return pickArena(); if (race.boss) return pickBoss(k);
+  if (!common && !race.sg && !k.boss && race.t > 5 && Math.random() < OWN_ODDS[clamp(race.order.indexOf(k), 0, 7)]) return RACERS[k.racer].power; if (race.arena) return pickArena(); if (race.boss && k.boss) return pickBoss(k);
   const r = clamp(Math.round(race.order.indexOf(k) / Math.max(1, race.order.length - 1) * 7), 0, 7), only = race.T.way && race.rule.id === race.T.way.rule && race.T.way.twist.items; let L = COMMON.filter(n => !only || only.includes(n)).map(n => [n, only ? Math.max(4, ITEMS[n].w[r]) : ITEMS[n].w[r]]);
   if (race.sg) L = L.filter(([n]) => /^(potion|potion3|ward|mirror|phoenix|boots|gold|magnet)$/.test(n)).map(([n]) => [n, n === 'ward' || n === 'potion' ? 5 : 2]); if (race.t < 20) L = L.filter(([n]) => !/^(stone|storm|ram|hourglass|quake)$/.test(n)); let s = L.reduce((a, b) => a + b[1], 0) * Math.random(); for (const [n, w] of L) if ((s -= w) < 0) return n; return L[0][0];
 }

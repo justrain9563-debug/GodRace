@@ -1,11 +1,12 @@
 // Every rider has one item that only they can draw: a tiny copy of their own head, which they throw or set loose.
-// Also here: six secret riders, won by beating the boss at the end of each cup, and whatever a rider holds in their hand.
+// Also here: seven secret riders, won by beating the boss at the end of each cup, and whatever a rider holds in their hand.
 const SECRETS = [
   { id: 'Henrietta', cup: 'shire', name: 'Henrietta', title: 'Egg of the Family', color: '#e8e2d0', spd: 3, acc: 5, han: 3, wgt: 2, bio: 'Her mother is the size of a barn. She would like you not to mention it.', cry: 'Bok.', mix: { body: 'Rogue', tint: '#ffe9c0', make: 'hen' } },
   { id: 'Squidge', cup: 'frost', name: 'Squidge', title: 'Eight Arms, No Licence', color: '#7a5ad0', spd: 4, acc: 3, han: 5, wgt: 2, bio: 'Left the sea for the roads. Says the traffic is about the same.', cry: 'Blub!', mix: { body: 'Mage', tint: '#c9b8ff', make: 'squid' } },
   { id: 'Cinder', cup: 'ember', name: 'Cinder', title: 'Youngest of the Maw', color: '#d8482a', spd: 5, acc: 3, han: 3, wgt: 3, bio: 'Not yet allowed to burn villages. Is allowed to burn rubber.', cry: 'Rawr! Sorry.', mix: { body: 'Barbarian', tint: '#ff9a7a', make: 'drake' } },
   { id: 'Wisp', cup: 'shadow', name: 'Wisp', title: 'Formerly Somebody', color: '#9fd8e8', spd: 4, acc: 4, han: 4, wgt: 1, bio: 'Cannot remember the name, the village or the accident. Remembers the racing line.', cry: 'Oooh. Left here.', mix: { body: 'Skeleton_Minion', tint: '#d8f4ff', make: 'wisp' } },
   { id: 'Crumb', cup: 'crown', name: 'Chef Crumb', title: 'Cook to a Giant', color: '#f2efe6', spd: 3, acc: 2, han: 4, wgt: 5, bio: 'Was nearly a starter. Has been very keen on main courses since.', cry: 'Order up!', mix: { body: 'Barbarian', head: 'Barbarian', tint: '#ffffff', hat: 'chef' } },
+  { id: 'Pip', cup: 'legend', name: 'Pip', title: 'Hatched Last Tuesday', color: '#9adf5a', spd: 4, acc: 5, han: 4, wgt: 1, bio: 'Has their mother\'s teeth and none of her patience. Mostly eats coins.', cry: 'Rawr! I mean it this time.', mix: { body: 'Rogue', tint: '#c8f08a', make: 'drake' } },
   { id: 'Thumb', cup: 'astral', name: 'Little Thumb', title: 'A Chip Off the Hand', color: '#f1cfae', spd: 5, acc: 4, han: 2, wgt: 4, bio: 'Where the other four are is not something they like to discuss.', cry: 'Up!', mix: { body: 'Knight', tint: '#ffe9d0', make: 'thumb' } },
 ];
 for (const r of SECRETS) { r.secret = r.cup; RACERS.push(r); }

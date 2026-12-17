@@ -186,7 +186,7 @@ function seatRider(D, rig, inner, shell, bike) {
   const play = k => { cheer = k === 'Cheer'; };
   const pose = (k, dt) => {
     if (k.freeze > 0) return; t += dt; used.forEach((q, i) => { q.quaternion.copy(raw[i].q); q.position.copy(raw[i].p); }); D.mixer.update(dt); used.forEach((q, i) => { raw[i].q.copy(q.quaternion); raw[i].p.copy(q.position); });
-    const E = r => first ? 1 : 1 - Math.exp(-r * dt), st = k.steer || 0, dir = k.dir || 0, v = k.v || 0, fast = clamp(v / 45, 0, 1.4), hurt = k.spin > 0 || k.held > 0 || k.fall > 0, fly = k.shot && !(k.shot.load > 0), up = cheer || k.trick > 0 || fly;
+    const E = r => first ? 1 : 1 - Math.exp(-r * dt), st = k.steer || 0, dir = k.dir || 0, v = k.v || 0, fast = clamp(v / 45, 0, 1.4), hurt = k.spin > 0 || k.held > 0 || k.fall > 0, fly = k.shot && !(k.shot.load > 0), tp = k.tpose && k.tpose[1] > .06 && k.tpose[1] < .88 && !hurt ? k.tpose[0] : -1, up = cheer || (k.trick > 0 && !k.tpose) || fly;
     const hn = k.rig && !k.out ? heldOf(k) : null; if (hn !== hk) { if (hm) inner.remove(hm); hk = hn; hm = hn ? heldMesh(hn) : null; if (hm) { hm.g = 0; inner.add(hm); } }
     const key = k.item ? k.item + (k.uses || 0) : hn; if (had && key !== had && (!k.item || had.startsWith(k.item))) thr = .5; had = key; thr = Math.max(0, thr - dt);
     // steering
@@ -195,14 +195,17 @@ function seatRider(D, rig, inner, shell, bike) {
     // the body sways on a spring when the road kicks
     if (dt > 0) { const y = k.y || 0, vy = py === null ? 0 : clamp((y - py) / dt, -30, 30); sv += (-160 * sp - 13 * sv - clamp(vy - pv, -9, 9) * 5) * Math.min(dt, .033); sp = clamp(sp + sv * Math.min(dt, .033), -.35, .35); py = y; pv = vy; }
     lift = lerp(lift, up && !cheer ? .1 : k.ground === false ? .07 : 0, E(8)); B.hips.position.y += lift + Math.max(0, -sp) * .12 + (cheer ? Math.abs(Math.sin(t * 7)) * .07 : 0);
-    lean = lerp(lean, st * (bike ? .14 : .2) + dir * (bike ? .12 : .24), E(9)); nod = lerp(nod, (bike ? .2 : .1) + (k.boost > 0 ? -.2 : 0) + (k.ground === false ? -.1 : 0) + fast * .07 + (k.done && !cheer ? .25 : 0) - (up ? .15 : 0), E(7));
+    lean = lerp(lean, st * (bike ? .14 : .2) + dir * (bike ? .12 : .24), E(9)); nod = lerp(nod, (bike ? .2 : .1) + (k.boost > 0 ? -.2 : 0) + (k.ground === false ? -.1 : 0) + fast * .07 + (k.done && !cheer ? .25 : 0) - (up ? .15 : 0) + (tp === 0 ? .55 : tp === 3 ? -.25 : 0), E(tp >= 0 ? 16 : 7));
     euler(B.spine, nod + sp * .9 + (bike && v > 5 ? Math.sin(cr * 2) * .015 : 0), -st * .12 - dir * .12 + (hurt ? Math.sin(t * 15) * .3 : 0), lean + (hurt ? Math.sin(t * 13) * .25 : 0) + (shell.crank ? Math.sin(cr) * .04 : 0));
     gt -= dt; if (gt < 0) { if (gl) { gl = 0; gt = 4 + Math.random() * 7; } else if (v > 15 && Math.abs(st) < .3 && !dir) { gl = 1; gs = -gs; gt = .7; } else gt = 1; } // a look over the shoulder
     yaw = lerp(yaw, hurt ? Math.sin(t * 19) * .5 : gl ? gs * 1.05 : -st * .38 - dir * .2, E(10)); euler(B.head, -nod * .8 - sp * .5 + (k.done && !cheer ? .3 : 0) - (fly ? .15 : 0), yaw, -lean * .7);
     // hands
     for (const s of ['l', 'r']) { const q = s === 'l' ? 1 : -1;
-      if (hurt) want.set(q * .78, sy + 1.05 + Math.sin(t * 17 + q) * .38, sz + Math.cos(t * 15 + q * 2) * .4); else if (thr > 0 && s === 'r') { if (thr > .28) want.set(-.62, sy + 1.35, sz - .35); else want.set(-.38, sy + 1.05, sz + .72); } else if (hm && s === 'r') want.set(-1.15, sy + 1.45 + Math.sin(t * 3) * .04, sz + .1); else if (up) want.set(q * (.88 + Math.sin(t * 9 + q) * .06), sy + 1.34 + Math.sin(t * (cheer ? 12 : 7) + (cheer ? 0 : q)) * .12, sz + .1); else want.set(q * rig.grip[0], rig.grip[1], rig.grip[2]).applyMatrix4(shell.st.matrix);
-      hand[s].lerp(want, E(thr > 0 || hurt ? 20 : up ? 12 : 26)); reach(B['upperarm' + s], B['lowerarm' + s], B['handslot' + s], hand[s], q, -.75, -.35);
+      if (tp === 0) want.set(q * .42, sy + .62, sz + .62); // tucked tight
+      else if ((tp === 1 || tp === 2) && q === (tp === 1 ? 1 : -1)) want.set(q * 1.35, sy + 1.75, sz - .15); // one arm flung out
+      else if (tp === 3) want.set(q * 1.4, sy + 1.15, sz + .15); // no hands
+      else if (hurt) want.set(q * .78, sy + 1.05 + Math.sin(t * 17 + q) * .38, sz + Math.cos(t * 15 + q * 2) * .4); else if (thr > 0 && s === 'r') { if (thr > .28) want.set(-.62, sy + 1.35, sz - .35); else want.set(-.38, sy + 1.05, sz + .72); } else if (hm && s === 'r') want.set(-1.15, sy + 1.45 + Math.sin(t * 3) * .04, sz + .1); else if (up) want.set(q * (.88 + Math.sin(t * 9 + q) * .06), sy + 1.34 + Math.sin(t * (cheer ? 12 : 7) + (cheer ? 0 : q)) * .12, sz + .1); else want.set(q * rig.grip[0], rig.grip[1], rig.grip[2]).applyMatrix4(shell.st.matrix);
+      hand[s].lerp(want, E(thr > 0 || hurt || tp >= 0 ? 20 : up ? 12 : 26)); reach(B['upperarm' + s], B['lowerarm' + s], B['handslot' + s], hand[s], q, -.75, -.35);
       if (hm && s === 'r') { pos(B.handslotr, a); hm.g = Math.min(1, hm.g + dt * 5); hm.visible = !(k.chicken > 0); hm.position.copy(a); hm.position.x -= .22; hm.position.y += .08; hm.rotation.y = Math.sin(t * 1.6) * .5 + (hk === 'lance' ? 0 : Math.PI); hm.scale.setScalar((hm.g < 1 ? 1 + Math.sin(hm.g * 3.14) * .5 : 1) * Math.max(.01, hm.g)); }
       // feet: on the pedals, on the floor, or stuck out on the inside of a drift
       if (shell.crank) want.set(q * .31, rig.crank[0] + .13 + q * Math.cos(cr) * .1, rig.crank[1] + q * Math.sin(cr) * .1 - .04); else want.set(q * rig.foot[0], rig.foot[1], rig.foot[2]); if (bike && dir && q === -dir) want.set(q * .55, sy - .12, sz + .25); if (hurt) want.y += Math.max(0, Math.sin(t * 16 + q * 2)) * .2;

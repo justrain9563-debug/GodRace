@@ -57,6 +57,14 @@ const MAPS = {
   moon: { rise: 1.4, scale: 1.1, off: 6, pts: loopOf(30, t => { t += .63; const r = 205 + 52 * Math.cos(5 * t); return [Math.cos(t) * r, Math.sin(t) * r, 16 + 12 * Math.sin(5 * t + 1)]; }), roll: [[8,11.6,360],[19,22,64]], ramps: [[15,1],[26.4,0]], tun: [[22.8,25.2]] },
   // everything at once
   worldsend: { hump: [[.7,2.6,8]], scale: 1.2, pts: [[-240,-195,22],[-110,-202,22],[20,-192,24],[140,-212,34],[252,-160,46],[275,-50,50],[192,10,48],[80,-5,42],[-20,-52,32],[-110,-92,20],[-185,-40,6],[-155,50,3],[-60,92,3],[50,80,3],[142,112,8],[222,172,22],[160,252,36],[30,262,50],[-90,232,60],[-195,178,60],[-285,92,50],[-318,-30,38],[-312,-135,26]], wet: [[10.4,13.6,10,'lava']], roll: [[3.1,5.6,76],[17.1,18.9,360],[19.2,21.4,56]], ramps: [[15.4,0]], can: [[6.4,8.9]], tun: [[13.8,15]] },
+  // from the turnip fields up to the castle, up the stairs inside, past the throne and out through the chapel window
+  peasant: { scale: 1.2, pts: [[-230,-160,3],[-110,-175,3],[10,-165,4],[120,-180,4],[230,-150,6],[285,-60,8],[255,40,12],[180,85,18],[100,95,24],[30,110,30],[-30,100,38],[-80,70,46],[-110,25,52],[-150,-5,54],[-210,15,34],[-270,-20,18],[-290,-90,8]], hump: [[1.2,3.2,5]], tun: [[7.7,12.6,'castle']], ramps: [[13.1,1]] },
+  // round the maypole, through the market and over the rooftops
+  fairday: { scale: 1.2, off: 6, pts: [[-200,-150,3],[-80,-160,3],[40,-150,3],[150,-165,4],[240,-110,6],[250,-10,10],[190,50,14],[100,40,10],[30,80,5],[60,170,5],[150,210,8],[60,270,12],[-60,250,10],[-120,170,6],[-80,90,4],[-150,30,5],[-250,40,8],[-290,-50,6],[-270,-130,4]], hump: [[11.5,13,6]], ramps: [[3.5,0]], roll: [[5,7,40]] },
+  // down through the goblin camps to the giants' hall, a lava ford, and the old cells
+  deepdark: { scale: 1.24, off: 6, pts: [[-250,-170,34],[-130,-185,30],[-10,-170,24],[100,-185,18],[205,-145,12],[250,-55,6],[220,35,3],[140,65,3],[50,45,3],[-20,95,5],[20,180,9],[120,215,14],[200,180,20],[175,100,26],[90,120,30],[0,215,34],[-110,230,36],[-200,160,38],[-250,70,38],[-285,-40,36]], wet: [[7.2,8.7,5,'lava']], tun: [[17.2,19.2,'dungeon']], ramps: [[3,0]] },
+  // through the portal to the jungle, off the cliff, and into the mouth of the king of lizards
+  timeslip: { rise: 1.2, scale: 1.2, pts: [[-220,-170,4],[-100,-182,4],[20,-170,6],[140,-188,12],[245,-140,18],[285,-40,14],[245,55,8],[160,95,4],[70,70,4],[0,120,6],[35,205,12],[-60,250,18],[-170,225,20],[-235,150,16],[-270,60,10],[-285,-40,6],[-265,-120,4]], roll: [[3.6,5.4,40]], ramps: [[10.6,1]], tun: [[13.3,15.7,'stomach']] },
 };
 for (const t of TRACKS) Object.assign(t, MAPS[t.id]);
 
@@ -65,7 +73,7 @@ function angd(a, b) { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Mat
 const ease01 = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 
 function buildPath(T, mirror) {
-  const S = (T.scale || 1.12), P = T.pts.map(p => [p[0] * S * (mirror ? -1 : 1), p[2] > 3 ? 3 + (p[2] - 3) * (T.rise || 1) : p[2], p[1] * S]), n = P.length;
+  const S = (T.scale || 1.12) * 1.1, P = T.pts.map(p => [p[0] * S * (mirror ? -1 : 1), p[2] > 3 ? 3 + (p[2] - 3) * (T.rise || 1) : p[2], p[1] * S]), n = P.length;
   let d = [];
   for (let i = 0; i < n; i++) {
     const a = P[(i + n - 1) % n], b = P[i], c = P[(i + 1) % n], e = P[(i + 2) % n];
@@ -95,7 +103,7 @@ function buildPath(T, mirror) {
     span(a, b, (i, k, L) => { const e = Math.min(46, L * .4), w = ease01(0, e, k) * (1 - ease01(L - e, L, k)); r.py[i] += (lvl - depth - r.py[i]) * w; r.lvl[i] = lvl; r.deep[i] = Math.max(0, lvl - r.py[i]); });
   }
   // underground: the road sinks while the hill stays up
-  for (const [a, b] of T.tun || []) { const t = { a: pt(a), b: pt(b) }; t.L = (t.b - t.a + N) % N; r.tuns.push(t); span(a, b, (i, k, L) => { const e = L * .4; r.sink[i] = Math.min(11, L * .1) * ease01(2, e, k) * (1 - ease01(L - e, L - 2, k)); r.py[i] -= r.sink[i]; r.tun[i] = 1; r.tunD[i] = Math.min(1, Math.min(k, L - k) / 9); }); }
+  for (const [a, b, s] of T.tun || []) { const t = { a: pt(a), b: pt(b), s }; t.L = (t.b - t.a + N) % N; r.tuns.push(t); span(a, b, (i, k, L) => { const e = L * .4; r.sink[i] = Math.min(11, L * .1) * ease01(2, e, k) * (1 - ease01(L - e, L - 2, k)); r.py[i] -= r.sink[i]; r.tun[i] = 1; r.tunD[i] = Math.min(1, Math.min(k, L - k) / 9); }); }
   for (let i = 0; i < N; i++) r.slope[i] = (r.py[(i + 1) % N] - r.py[(i + N - 1) % N]) / (2 * STEP);
   // cannons: no road between a and b, only a canyon with water (or worse) at the bottom
   for (const [a, b] of T.can || []) { const A = pt(a), B = pt(b), L = (B - A + N) % N, ya = r.py[A], yb = r.py[B], floor = T.sea ? T.seaY - 10 : Math.max(-46, Math.min(ya, yb) - 50), c = { a: A, b: B, L, ya, yb, h: 20 + L * .13, floor }; r.cans.push(c);

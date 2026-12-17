@@ -13,6 +13,8 @@ const MAPFX = { // [second obstacle, air, event kind, event name, what it does, 
   tourney: ['arrows', 'confetti', 'cheer', 'The crowd roars', 'Hold on', '#ffd66b'], kitchen: ['slider', 'chaff', 'quake', 'The giant sits down', 'The table jumps', '#f4ead8'],
   skycitadel: ['updraft', 'stars', 'tail', 'Starfall', 'Everyone runs faster', '#fff3b8'], cloudreach: ['updraft', 'petals', 'storm', 'Crosswind', 'The edges are open', '#ffffff'],
   moon: ['updraft', 'motes', 'lowg', 'The moon lets go', 'Half the weight again', '#8ff0ff'], worldsend: ['fire', 'embers', 'globs', 'The cracks open', 'Fire from below, and above', '#ff5a14'],
+  peasant: ['sheep', 'chaff', 'cheer', 'The town turns out', 'A push from the crowd', '#ffd66b'], fairday: ['pigs', 'confetti', 'coins', 'Fair day', 'Coins count double', '#ffd24a'],
+  deepdark: ['goblins', 'embers', 'rocks', 'Cave-in', 'The roof comes down', '#8a7a9a'], timeslip: ['trex', 'leaves', 'quake', 'Stampede', 'The ground shakes', '#8fd04a'],
 };
 const AIR = { petals: ['#ffd9e6', .42, -2.4, 260], spray: ['#ffffff', .3, 1.2, 260], leaves: ['#e0792a', .55, -3, 300], chaff: ['#f6e7b0', .32, -1, 300], snow: ['#ffffff', .5, -9, 700], dust: ['#f2d3a0', .3, .6, 380], embers: ['#ffb03a', .35, 5, 700], flies: ['#d8ff8a', .45, .5, 220], confetti: ['#ffd24a', .42, -4, 300], motes: ['#ffe9c0', .22, .3, 320], stars: ['#fff3b8', .5, -2, 380] };
 const EV_FIRST = 14, EV_EVERY = 30, EV_LEN = 9;
