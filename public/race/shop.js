@@ -5,7 +5,7 @@ const SHELVES = [
 ];
 const WARES = {
   hat: [['Your own', 0], ['Party Cone', 30], ['Horned Helm', 60], ["Wizard's Hat", 70], ['Jester Cap', 70], ['Top Hat', 90], ['Flower Wreath', 50], ['Bucket', 20], ['Wedge of Cheese', 60], ['Antlers', 80], ['Nesting Hen', 120], ['Halo', 160], ['Golden Crown', 300]],
-  paint: [['Your own', 0], ['Madder Red', 30, '#c0281f'], ['Woad Blue', 30, '#2a5fb8'], ['Forest Green', 30, '#2f7a38'], ['Rose', 40, '#e8709c'], ['Violet', 40, '#7a3fc0'], ['Tangerine', 40, '#f07a1c'], ['Soot', 50, '#26222a'], ['Ivory', 50, '#f4ecd8'], ['Sea Glass', 60, '#4fd0b8'], ['Gold Leaf', 200, '#f2b632']],
+  paint: [['Your own', 0], ['Madder Red', 30, '#c0281f'], ['Woad Blue', 30, '#2a5fb8'], ['Forest Green', 30, '#2f7a38'], ['Rose', 40, '#e8709c'], ['Violet', 40, '#7a3fc0'], ['Tangerine', 40, '#f07a1c'], ['Soot', 50, '#26222a'], ['Ivory', 50, '#f4ecd8'], ['Sea Glass', 60, '#4fd0b8'], ['Gold Leaf', 200, '#f2b632'], ['Copper', 90, '#b8643a'], ['Midnight', 70, '#1f2a5a'], ['Silver Leaf', 160, '#c8d2de'], ['Moss', 50, '#7a8a3a'], ['Plum', 60, '#6a2450'], ['Sky', 50, '#7cc4f0']],
   wheel: [['Oak', 0], ['Gilded', 90], ['Cheese', 70], ['Daisy', 60], ['Shield', 70], ['Bone', 80], ['Sunburst', 110]],
   flag: [['Pennant', 0], ['Skull', 50], ['Chequers', 40], ['Heart', 40], ['Dragon Tail', 80], ['Rainbow', 90], ['Royal Arms', 120]],
   horn: [['None', 0], ['Goat', 30], ['Hunting Horn', 50], ['Duck', 40], ['Church Bell', 60], ['Cow', 40], ['Fanfare', 100]],

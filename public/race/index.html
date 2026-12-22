@@ -61,11 +61,11 @@
   <div class="sheet set">
     <label for="omus">Music <input type="range" id="omus" min="0" max="1" step=".05"></label><label for="osfx">Sounds <input type="range" id="osfx" min="0" max="1" step=".05"></label>
     <label for="oas"><input type="checkbox" id="oas"> Steering help near the edges</label><label for="osh"><input type="checkbox" id="osh"> Shadows (turn off if the game runs slowly)</label><label for="oab"><input type="checkbox" id="oab"> Free roam: the Wind Rune boosts by itself. Turn off to fire it with <b class="btnk" data-btn="rune">Q</b></label>
-    <p>Characters, buildings and scenery by Kay Lousberg (KayKit). Sea life and wrecks by Quaternius, Kenney, MiniPoly, Mohabins and iPoly3D. All given to the public domain. Online play uses PeerJS.</p>
+    <p>Characters, buildings and scenery by Kay Lousberg (KayKit). Sea life and wrecks by Quaternius, Kenney, MiniPoly, Mohabins and iPoly3D. All given to the public domain. Online play uses PeerJS.</p><p>Music by Komiku and Loyalty Freak Music, given to the public domain. <a href="music/CREDITS.md" target="_blank" style="color:inherit">All songs and sounds</a></p>
   </div>
 </section>
 
-<section class="scr" id="pause"><div class="sheet"><h2>Whoa there</h2><div class="row col"><button class="plank go" id="pgo">Ride on</button><button class="plank" id="pre">Start again</button><button class="plank" id="pab" style="display:none"></button><button class="plank" id="prb" style="display:none">Rebirth</button><button class="plank" id="pquit">Leave the race</button><button class="plank" id="pcouch">Coop Couch (all games)</button></div></div></section>
+<section class="scr" id="pause"><div class="sheet"><h2>Whoa there</h2><div class="row col"><button class="plank go" id="pgo">Ride on</button><button class="plank" id="pre">Start again</button><button class="plank" id="pab" style="display:none"></button><button class="plank" id="ppet" style="display:none"></button><button class="plank" id="ptour" style="display:none">Show me how it works</button><button class="plank" id="prb" style="display:none">Rebirth</button><button class="plank" id="pquit">Leave the race</button><button class="plank" id="pcouch">Coop Couch (all games)</button></div></div></section>
 
 <script src="lib/three.min.js"></script>
 <script src="lib/GLTFLoader.js"></script>
@@ -95,6 +95,9 @@
 <script src="net.js"></script>
 <script src="game.js"></script>
 <script src="menu.js"></script>
+<script src="deeds.js"></script>
+<script src="court.js"></script><script src="saga.js"></script>
+<script src="gold.js"></script>
 <script src="roam.js"></script>
 <script src="ui.js"></script>
 </body>

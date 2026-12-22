@@ -37,6 +37,30 @@ Every map has its own shape: figures of eight, a star, a heart, a trefoil, spira
 
 There are five speeds. The last, Insane, starts at twice the pace and climbs to three times by the final lap.
 
+## Free roam
+
+Every map joined into one realm. Upgrade the cart from slow to ferocious, then be reborn and do it again, faster.
+
+- **The Ballad**: drifts, tricks, near misses and smashed fences build one song with a multiplier. Ride on without a crash and it pays.
+- **The King's Trials**: a speed gate, a leap, a drift or a timed dash on every road, with up to three stars.
+- **The Great Houses**: beat four riders in each land and it flies your colours. Then face the King's Champion.
+- **The Hue and Cry**: five levels of trouble with the Watch, up to barricades and a war wagon.
+- **Spare parts**: hidden, won and earned. Each makes the cart 2% faster.
+- **Guild work**: coachman, physician, beast hauler and royal post, each with ranks.
+- **The Sunwheel**: the main quest. Eleven people in eleven lands, every road race, eleven spokes, and Morwen at the end of it.
+- **Golden parts** (`gold.js`): finish the Sunwheel and the vault under the Great Temple opens. Take one of five parts: wheels, engine, boosters, body or wings. It is always at its best level, has a power of its own and stays through every rebirth. The story starts again after a rebirth, so all five take five times through.
+- **The tracker**: the small box on the left shows what is happening now, and the next step of the main quest.
+- **Opening tour** (`opening` in `roam.js`): plays once for each save and explains the game. Replay it from the pause menu, `Show me how it works`.
+- **Story scenes** (`TOLD` and the `...Scene` functions in `saga.js`): each chapter has a meeting, Morwen half way, the temple lighting up and the spoke. With two players they are shown as talks.
+- **Catching**: a target you hit speeds away (`bolt` in `roam.js`) and cannot be hit again until it has got clear.
+- **Temples**: one in each land and the Great Temple in Kingsgate. Drive in for blessings, and shelter from the Watch.
+- **The King's Gaol**: get caught and the Watch takes 30 to 80% of your purse, more the further out and the more trouble you made. Serve your time or break out.
+- **The King's Tournament** (`court.js`): once you have won four roads, a herald rides up and tells you it has been called. Ride to the royal box at the palace within twelve minutes. Eight riders, three races, a golden laurel for the winner. Riders you have beaten come back faster.
+- **Companions** (`court.js`): a dog, an owl and a baby dragon, each with its own secret quest. No map marks them; villagers drop hints. They level up as you ride and stay through a rebirth. Change companion from the pause menu.
+- **Music and sound** (`audio.js`): rock, surf, metal, disco and punk. Each land, the city, temples, the gaol, chases and night have their own songs.
+- **Looks**: the wheelwright also sells paint, wheel styles, flags, hats, horns and trails.
+- **Misfortunes**: boulders, bees, whirlwinds, falling stones, ambushes and trolls.
+
 ## Online
 
 One player opens a lobby and shares the code or invite link. Everything passes through `server.js`, so players never connect to each other and home routers do not get in the way.
@@ -47,7 +71,7 @@ Without the server, players connect directly (WebRTC, introduced by the free pub
 
 3D models by [Kay Lousberg](https://kaylousberg.com) (KayKit), CC0. Sea creatures, coral, seaweed, crystals and the wreck by Quaternius, Kenney, MiniPoly, Mohabins and iPoly3D, all CC0, from [Poly Pizza](https://poly.pizza). Uses [three.js](https://threejs.org) and [PeerJS](https://peerjs.com), both MIT. Fonts from Google Fonts.
 
-Music by [Komiku](https://loyaltyfreakmusic.com), CC0: [Incredible Kart Game](https://archive.org/details/komiku-incredible-kart-game) and [Poupi's Incredible Adventures](https://archive.org/details/Komiku-Poupis_incredible_adventures), both from the Internet Archive.
+Music by Komiku and Loyalty Freak Music, CC0. Sound effects are mixed from CC0 recordings. Songs, packs and links are in [music/CREDITS.md](music/CREDITS.md).
 
 ## Ways to play
 - **Grand Tourney, Single Race, Time Trial**: alone, against the game.
