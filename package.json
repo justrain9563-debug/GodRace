@@ -1,8 +1,9 @@
 {
-  "name": "raceway-realm",
+  "name": "outbreak-overlord",
   "version": "1.0.0",
-  "private": true,
-  "description": "A 3D medieval kart racer",
+  "description": "Asymmetric 1v1 zombie survival: first-person Survivor (Three.js) vs top-down Commander (phone/desktop via QR).",
+  "type": "module",
+  "main": "server.js",
   "scripts": {
     "start": "node server.js"
   },
@@ -10,6 +11,8 @@
     "node": ">=18"
   },
   "dependencies": {
+    "express": "^4.21.2",
+    "qrcode": "^1.5.4",
     "ws": "^8.18.0"
   }
 }

@@ -1,0 +1,187 @@
+/* Coop Couch — a living room at night: striped wallpaper, a lamp, a neon sign, a big velvet couch.
+   Each game's card wears its own game's look (Raceway = parchment & oak, Outbreak = hazard & rust). */
+:root {
+  --wall: #1d1228; --wall2: #24172f; --ink: #fbeedd; --dim: #c9b6c9; --velvet: #b44a2e; --velvet2: #8a3320; --velvet3: #d9683f;
+  --neon: #ff4fa3; --neon2: #43e3ff; --brass: #e7b04a;
+  --p1: #3d9bff; --p2: #ff5a4a; --p3: #3ed27e; --p4: #ffc93c;
+  --disp: 'Bungee', Impact, sans-serif; --body: 'Nunito', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { background: var(--wall); }
+body { margin: 0; min-height: 100vh; color: var(--ink); font: 600 16px/1.4 var(--body); overflow-x: hidden; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--neon2); outline-offset: 3px; }
+.pad-focus { outline: 3px solid var(--neon2) !important; outline-offset: 3px; box-shadow: 0 0 22px var(--neon2) !important; }
+
+/* ---------- the room */
+.room { position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    repeating-linear-gradient(90deg, #0000 0 34px, #ffffff07 34px 36px, #0000 36px 70px, #00000014 70px 72px),
+    radial-gradient(ellipse 60% 50% at 12% 18%, #ffb86a2a, transparent 70%),
+    linear-gradient(var(--wall2), var(--wall) 70%, #120b18);
+}
+.room::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 18vh;
+  background: repeating-linear-gradient(90deg, #3a2414 0 160px, #2f1d10 160px 162px, #43291a 162px 300px, #2f1d10 300px 302px), #3a2414;
+  box-shadow: inset 0 16px 30px #000a; }
+.room .window { position: absolute; right: 6vw; top: 9vh; width: 170px; height: 220px; border: 10px solid #3b2a20; border-radius: 6px;
+  background: radial-gradient(circle at 70% 28%, #fff7d6 0 14px, #fff7d655 16px, transparent 40px), radial-gradient(circle at 20% 70%, #fff 0 1px, transparent 2px), radial-gradient(circle at 50% 55%, #fff 0 1px, transparent 2px), linear-gradient(#0b1430, #1b1f4a);
+  box-shadow: inset 0 0 0 4px #2a1d16, 0 10px 30px #0008; }
+.room .window::before, .room .window::after { content: ''; position: absolute; background: #3b2a20; }
+.room .window::before { left: 50%; top: 0; bottom: 0; width: 8px; transform: translateX(-50%); }
+.room .window::after { top: 50%; left: 0; right: 0; height: 8px; transform: translateY(-50%); }
+.room .lamp { position: absolute; left: 5vw; top: 6vh; width: 90px; height: 64px; background: linear-gradient(#f6c477, #d98a3a); clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%); filter: drop-shadow(0 0 30px #ffb86a); }
+.room .glow { position: absolute; left: calc(5vw - 120px); top: 6vh; width: 330px; height: 70vh; background: radial-gradient(ellipse at 50% 12%, #ffcf8a33, transparent 65%); }
+@media (max-width: 900px) { .room .window, .room .lamp, .room .glow { display: none; } }
+
+/* ---------- neon sign */
+.sign { text-align: center; padding: 34px 16px 6px; }
+.sign h1 { margin: 0; font: 400 clamp(56px, 10vw, 120px)/.86 'Bungee Shade', var(--disp); display: inline-flex; flex-direction: column; }
+.sign h1 span:first-child { color: #ffe3f1; text-shadow: 0 0 6px #fff, 0 0 18px var(--neon), 0 0 42px var(--neon), 0 0 80px var(--neon); animation: buzz 7s infinite; }
+.sign h1 span:last-child { color: #e6fbff; text-shadow: 0 0 6px #fff, 0 0 18px var(--neon2), 0 0 42px var(--neon2), 0 0 80px var(--neon2); }
+.sign p { margin: 12px 0 0; font: 800 18px var(--body); letter-spacing: 3px; text-transform: uppercase; color: var(--brass); }
+@keyframes buzz { 0%, 91%, 93%, 96%, 100% { opacity: 1; } 92%, 95% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .sign h1 span { animation: none !important; } }
+
+main { width: min(1180px, 95vw); margin: 10px auto 30px; display: grid; gap: 34px; }
+footer { text-align: center; color: var(--dim); padding: 0 0 22vh; font-size: 14px; }
+.label { display: flex; align-items: center; gap: 12px; font: 400 clamp(22px, 3vw, 32px) var(--disp); letter-spacing: 1px; margin-bottom: 14px; text-shadow: 0 3px 0 #0008; }
+.label b { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--brass); color: #2a1606; font: 400 24px var(--disp); box-shadow: 0 4px 0 #8a5d16, inset 0 2px 0 #fff6; }
+.hint { color: var(--dim); margin: -4px 0 14px; max-width: 70ch; }
+
+/* ---------- player count: chunky remote buttons */
+.count { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+.count button { width: 58px; height: 58px; border-radius: 50%; border: 0; font: 400 26px var(--disp); color: #ddd; background: radial-gradient(circle at 40% 30%, #4a4053, #241d2b); box-shadow: 0 5px 0 #0d0a10, inset 0 2px 0 #fff2; transition: transform .08s; }
+.count button:active { transform: translateY(3px); box-shadow: 0 2px 0 #0d0a10; }
+.count button[aria-pressed="true"] { color: #2a1606; background: radial-gradient(circle at 40% 30%, #ffe08a, var(--brass)); box-shadow: 0 5px 0 #8a5d16, 0 0 22px #e7b04a88; }
+#splitNote { margin-left: 8px; color: var(--dim); font-weight: 800; }
+
+/* ---------- the couch: one cushion per player */
+.couch { position: relative; padding: 46px 52px 26px; margin: 0 4px; }
+.backrest { position: absolute; left: 40px; right: 40px; top: 0; height: 120px; border-radius: 40px 40px 14px 14px;
+  background: radial-gradient(circle, #5a1a0e 0 3px, transparent 4px) 0 0/70px 40px, radial-gradient(circle, #5a1a0e 0 3px, transparent 4px) 35px 20px/70px 40px, linear-gradient(var(--velvet3), var(--velvet) 60%, var(--velvet2));
+  box-shadow: inset 0 -12px 22px #0005, 0 10px 30px #0008; }
+.arm { position: absolute; bottom: 18px; width: 64px; top: 60px; border-radius: 30px 30px 10px 10px; background: linear-gradient(90deg, var(--velvet2), var(--velvet3) 40%, var(--velvet) 70%, var(--velvet2)); box-shadow: 0 10px 20px #0008, inset 0 6px 0 #ffffff22; z-index: 2; }
+.arm.l { left: 0; } .arm.r { right: 0; }
+.legs i { position: absolute; bottom: 0; width: 18px; height: 22px; background: linear-gradient(#5a3a22, #2a190d); border-radius: 0 0 6px 6px; }
+.legs i:first-child { left: 30px; } .legs i:last-child { right: 30px; }
+.cushions { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 860px) { .cushions { grid-template-columns: repeat(2, minmax(0, 1fr)); } .couch { padding-inline: 30px; } .arm { width: 36px; } }
+.cushion { position: relative; min-height: 230px; border-radius: 18px 18px 12px 12px; padding: 14px 12px 14px; display: flex; flex-direction: column; gap: 8px;
+  background: linear-gradient(#ffffff1c, transparent 30%), linear-gradient(var(--velvet3), var(--velvet) 55%, var(--velvet2)); box-shadow: inset 0 -10px 18px #0005, inset 0 3px 0 #ffffff33, 0 8px 0 #5a1d10;
+  border-top: 7px solid var(--c, #0000); }
+.cushion.empty { background: linear-gradient(#ffffff10, transparent), linear-gradient(#8a3e2a, #6a2b1a); border-top-color: #0000; align-items: center; justify-content: center; opacity: .75; }
+.cushion.empty button { background: #0003; border: 2px dashed #fff5; border-radius: 12px; padding: 14px 16px; font: 400 16px var(--disp); }
+.cushion .who { display: flex; align-items: baseline; justify-content: space-between; }
+.cushion .who b { font: 400 34px/1 var(--disp); color: var(--c); text-shadow: 0 3px 0 #0007, 0 0 14px color-mix(in srgb, var(--c) 50%, transparent); }
+.cushion .who span { font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; color: #fff; opacity: .8; }
+.devs { display: grid; gap: 6px; }
+.devs button { display: flex; align-items: center; gap: 8px; text-align: left; border: 0; border-radius: 10px; padding: 8px 10px; background: #0000002e; font-weight: 800; font-size: 14px; color: #fde7dc; }
+.devs button[aria-pressed="true"] { background: #fff; color: #2a120b; box-shadow: 0 3px 0 #0005, 0 0 0 3px var(--c); }
+.devs button i { font-style: normal; font-size: 20px; }
+.padpick { display: flex; flex-wrap: wrap; gap: 4px; }
+.padpick button { flex: 1; border: 0; border-radius: 8px; padding: 6px 0; font: 400 14px var(--disp); background: #00000038; color: #fde7dc; }
+.padpick button[aria-pressed="true"] { background: var(--c); color: #111; }
+.padpick button.missing { opacity: .45; }
+.cushion small { color: #ffe9df; opacity: .85; font-size: 12px; line-height: 1.3; }
+.p1 { --c: var(--p1); } .p2 { --c: var(--p2); } .p3 { --c: var(--p3); } .p4 { --c: var(--p4); }
+
+/* ---------- quick setups: sticky notes */
+.notes { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 20px; }
+.notes-h { font: 400 16px var(--disp); color: var(--brass); margin-right: 4px; }
+.notes button { border: 0; padding: 10px 14px; font-weight: 800; font-size: 14px; color: #2b2410; background: linear-gradient(#fff6a8, #f3df6a); box-shadow: 0 6px 10px #0006; transform: rotate(var(--r, -1.5deg)); transition: transform .12s; }
+.notes button:nth-child(odd) { --r: 1.3deg; background: linear-gradient(#ffd1e6, #f7a6c9); }
+.notes button:nth-child(3n) { --r: -.6deg; background: linear-gradient(#c9f1ff, #94dcf3); }
+.notes button:hover { transform: rotate(0) scale(1.05); }
+
+/* ---------- controller testers: little CRT TVs */
+#pads { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 22px; padding-top: 30px; }
+.nopads { grid-column: 1 / -1; text-align: center; padding: 26px; border-radius: 16px; border: 3px dashed #fff3; color: var(--dim); font-weight: 800; }
+.nopads b { display: block; font: 400 24px var(--disp); color: var(--ink); margin-bottom: 6px; }
+.tv { position: relative; padding: 14px 14px 18px; border-radius: 18px; background: linear-gradient(#6b4528, #4a2d18); box-shadow: inset 0 2px 0 #ffffff2a, 0 10px 0 #2a190d, 0 18px 26px #0008; }
+.tv::before, .tv::after { content: ''; position: absolute; top: -34px; width: 3px; height: 40px; background: #999; border-radius: 2px; }
+.tv::before { left: 42%; transform: rotate(-24deg); } .tv::after { left: 56%; transform: rotate(24deg); }
+.tv .padhead { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.tv .padhead b { font: 400 26px var(--disp); padding: 0 10px; border-radius: 8px; background: #0005; color: #fff; }
+.tv .padhead span { flex: 1; font-size: 12px; color: #f0d9c3; }
+.tv .padhead em { font-style: normal; font: 400 13px var(--disp); padding: 4px 8px; border-radius: 6px; background: #0004; color: #d8c2ad; }
+.tv.assigned .padhead em { background: var(--c); color: #111; }
+.screen { border-radius: 26px / 18px; padding: 10px 10px 6px; background: radial-gradient(ellipse at 50% 40%, #233340, #0b1218 75%); box-shadow: inset 0 0 0 5px #1a1007, inset 0 0 30px #000; position: relative; overflow: hidden; transition: box-shadow .15s; }
+.screen::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(#0000 0 2px, #0000002a 2px 4px); }
+.tv.active .screen { box-shadow: inset 0 0 0 5px #1a1007, inset 0 0 40px #43e3ff66, 0 0 26px #43e3ff88; }
+.padbox.off { opacity: .35; }
+.padsvg { width: 100%; height: auto; display: block; }
+.padsvg .shell { fill: #2a3540; stroke: #4c5d6c; stroke-width: 2; }
+.padsvg .b { fill: #1a222a; stroke: #5b6c7c; stroke-width: 1.5; }
+.padsvg .well { fill: #10161b; }
+.padsvg .knob { fill: #3a4855; stroke: #6c7d8c; }
+.padsvg .b.on, .padsvg .knob.on { fill: var(--brass); stroke: #fff; filter: drop-shadow(0 0 5px var(--brass)); }
+.padsvg .face.a.on { fill: #3ed27e; } .padsvg .face.bb.on { fill: #ff5a4a; } .padsvg .face.x.on { fill: #3d9bff; } .padsvg .face.y.on { fill: #ffc93c; }
+.padsvg text { fill: #d7e4ee; font: 900 11px var(--body); text-anchor: middle; pointer-events: none; }
+.padsvg text.sm { font-size: 8px; fill: #8aa0b2; }
+.padlast { text-align: center; font: 400 14px var(--disp); color: #8ef3ff; min-height: 20px; text-shadow: 0 0 8px #43e3ff; position: relative; z-index: 1; }
+
+/* ---------- game boxes, each in its own game's style */
+#games { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 26px; align-items: start; }
+.game { position: relative; display: flex; flex-direction: column; border-radius: 10px; overflow: hidden; box-shadow: 0 16px 34px #000a; }
+.game .gbody { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 8px; }
+.game h3 { margin: 0; }
+.game p { margin: 0; }
+.game .fits { font-size: 13px; font-weight: 800; font-family: var(--body); }
+.game .warn { font-size: 13px; font-weight: 800; padding: 8px 10px; border-radius: 6px; font-family: var(--body); }
+.game details summary { cursor: pointer; font-weight: 900; padding: 6px 0; font-family: var(--body); }
+.guides { display: grid; gap: 10px; padding-top: 4px; font-family: var(--body); }
+.guide h4 { margin: 4px 0; font-size: 14px; }
+.guide table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.guide td { padding: 4px; border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent); vertical-align: top; }
+.guide td:last-child { text-align: right; font-weight: 900; }
+.game .play { margin-top: 6px; border: 0; }
+
+/* Outbreak: Overlord — quarantine crate: rust, hazard tape, stencil */
+.g-zombies { background: linear-gradient(#0000, #000a), repeating-linear-gradient(0deg, #ffffff05 0 2px, #0000 2px 5px), linear-gradient(160deg, #3a1210, #170807 55%, #0b0606); color: #e9e2cc; border: 2px solid #4a1a14; }
+.g-zombies .art { position: relative; height: 170px; display: grid; place-items: center; background: radial-gradient(circle at 50% 60%, #ff3b2a40, transparent 60%), radial-gradient(circle at 30% 30%, #7a1a1033, transparent 50%), #120605; overflow: hidden; }
+.g-zombies .art::before, .g-zombies .art::after { content: ''; position: absolute; left: -10%; right: -10%; height: 26px; background: repeating-linear-gradient(-45deg, #f2c230 0 22px, #111 22px 44px); box-shadow: 0 3px 8px #000a; }
+.g-zombies .art::before { top: 14px; transform: rotate(-4deg); }
+.g-zombies .art::after { bottom: 14px; transform: rotate(3deg); }
+.g-zombies .art span { font-size: 82px; filter: drop-shadow(0 0 18px #ff3b2a) saturate(.7); }
+.g-zombies h3 { font: 400 34px/1 'Black Ops One', Impact, sans-serif; letter-spacing: 2px; text-shadow: 0 0 18px #d8342b88, 0 3px 0 #3a0605; }
+.g-zombies h3 em { font-style: normal; color: #ff4a3a; }
+.g-zombies .tag { color: #c9b9a0; font-size: 14px; }
+.g-zombies .fits { color: #f2c230; }
+.g-zombies .warn { background: #f2c23022; color: #ffd76a; border-left: 4px solid #f2c230; }
+.g-zombies summary { color: #ff8a6a; }
+.g-zombies .guide h4 { color: #f2c230; }
+.g-zombies .play { font: 400 28px 'Black Ops One', Impact, sans-serif; letter-spacing: 4px; padding: 12px; color: #fff; background: linear-gradient(#b8241d, #6c0f0b); box-shadow: 0 5px 0 #3a0605, 0 0 24px #d8342b66; border-radius: 4px; }
+.g-zombies .play:hover { filter: brightness(1.2); }
+
+/* Raceway Realm — vellum, gilt and an oak plank (same family as the game's own menu) */
+.g-race { background: radial-gradient(ellipse at 30% 20%, #f6e8c4, #ecdcb4 50%, #d8bf87); color: #2b1a10; border: 6px solid #43260f; box-shadow: inset 0 0 0 3px #e2ad3b, 0 16px 34px #000a; font-family: 'IM Fell English', Georgia, serif; }
+.g-race .art { height: 170px; display: grid; place-items: center; background: linear-gradient(#0000 60%, #0005), repeating-linear-gradient(90deg, #8a5a30 0 60px, #7a4c27 60px 62px, #93623a 62px 140px, #6f4423 140px 142px), #8a5a30; border-bottom: 5px solid #43260f; }
+.g-race .art span { font: 700 58px/0.85 'UnifrakturCook', Georgia, serif; color: #e2ad3b; text-align: center; padding: 14px 24px; background: #6d2018; border: 5px solid #43260f; border-radius: 10px 10px 50% 50% / 10px 10px 26px 26px; box-shadow: inset 0 0 0 3px #e2ad3b, 0 6px 0 #0006; transform: rotate(-1.5deg); text-shadow: 0 3px 0 #3b0d08; }
+.g-race h3 { font: 700 38px/1 'UnifrakturCook', Georgia, serif; color: #2b1a10; }
+.g-race .tag { font-style: italic; font-size: 17px; color: #5e4330; }
+.g-race .fits { color: #2c4f78; }
+.g-race .warn { background: #a02a2218; color: #7a1a12; border-left: 4px solid #a02a22; }
+.g-race summary { color: #a02a22; }
+.g-race .guide h4 { color: #a02a22; }
+.g-race .play { font: 700 28px 'IM Fell English', Georgia, serif; color: #fbeedd; padding: 12px; text-shadow: 0 2px 0 #1a0d05; border-radius: 3px;
+  background: radial-gradient(circle at 16px 50%, #1a120d 0 4px, #8d8a86 4.5px 5.5px, #0000 6px), radial-gradient(circle at calc(100% - 16px) 50%, #1a120d 0 4px, #8d8a86 4.5px 5.5px, #0000 6px), repeating-linear-gradient(90deg, #a02a22 0 90px, #8f241d 90px 92px), #a02a22;
+  clip-path: polygon(0 8%, 2% 0, 40% 5%, 71% 0, 99% 6%, 100% 48%, 98.5% 95%, 60% 100%, 31% 95%, 1% 100%); }
+.g-race .play:hover { filter: brightness(1.2); }
+
+/* Epoch Siege: a war table. Oak, black iron spikes, bronze and ivory */
+.g-epoch { background: linear-gradient(#0000, #0007), repeating-linear-gradient(90deg, #462b17 0 118px, #1a0e06 118px 121px, #3b2413 121px 260px, #1a0e06 260px 263px); color: #efe3c6; border: 6px solid #2b2d30; box-shadow: inset 0 0 0 3px #6e4517, 0 16px 34px #000a; font-family: 'Cinzel', Georgia, serif; }
+.g-epoch .art { position: relative; height: 170px; display: grid; place-items: center; background: linear-gradient(#0000 55%, #1a0e06), radial-gradient(ellipse at 50% 105%, #ffb347 0, #c4501c 32%, #3a1420 62%, #17101c); border-bottom: 5px solid #2b2d30; }
+.g-epoch .art::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 58px; background: #150b08; clip-path: polygon(0 100%, 0 62%, 4% 62%, 4% 40%, 6% 40%, 6% 50%, 8% 50%, 8% 40%, 10% 40%, 10% 62%, 24% 72%, 34% 66%, 38% 20%, 39% 30%, 40% 66%, 58% 74%, 66% 60%, 70% 60%, 70% 28%, 72% 28%, 72% 38%, 74% 38%, 74% 12%, 77% 0, 80% 12%, 80% 38%, 82% 38%, 82% 28%, 84% 28%, 84% 60%, 100% 68%, 100% 100%); }
+.g-epoch .art span { position: relative; z-index: 1; font: 900 50px/.95 'Cinzel', Georgia, serif; text-align: center; color: #ffd45e; text-shadow: 0 0 26px #ff7a1a, 0 4px 0 #3a1a05; margin-bottom: 26px; }
+.g-epoch h3 { font: 900 32px/1 'Cinzel', Georgia, serif; color: #ffd45e; text-shadow: 0 2px 0 #000; }
+.g-epoch .tag { color: #dccba6; font: 600 15px/1.4 var(--body); }
+.g-epoch .fits { color: #ffb868; }
+.g-epoch .warn { background: #ffb86822; color: #ffd9a0; border-left: 4px solid #c88f45; }
+.g-epoch summary, .g-epoch .guide h4 { color: #ffb868; }
+.g-epoch .play { font: 900 24px 'Cinzel', Georgia, serif; padding: 13px; color: #fff3d6; border-radius: 4px; background: linear-gradient(#c04a2c, #9c2a1c 55%, #5e150c); box-shadow: 0 0 0 2px #c88f45, inset 0 1px 0 #fff5, 0 5px 0 #2a0c06; }
+.g-epoch .play:hover { filter: brightness(1.2); }
+
+/* coming soon: an empty box on the shelf */
+.g-soon { min-height: 300px; display: grid; place-items: center; text-align: center; border: 3px dashed #ffffff30; background: #00000030; box-shadow: none; color: var(--dim); padding: 20px; }
+.g-soon b { display: block; font: 400 26px var(--disp); color: var(--ink); }
+kbd { font: 800 12px var(--body); padding: 1px 6px; border: 1px solid currentColor; border-bottom-width: 3px; border-radius: 4px; }

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#1a120b">
+  <title>Epoch Siege: Empires at War</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Cinzel+Decorative:wght@900&family=Alegreya+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+  { "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  } }
+  </script>
+</head>
+<body class="in-menu">
+  <canvas id="gl"></canvas>
+  <canvas id="ov"></canvas>
+
+  <div id="hud" hidden>
+    <div id="top">
+      <div class="res" title="Gold"><i data-i="gold"></i><b id="rGold">0</b></div>
+      <div class="res" title="Tech, from crystal mines and relic shrines"><i data-i="tech"></i><b id="rTech">0</b></div>
+      <div class="res" title="Army size and housing"><i data-i="pop"></i><b id="rPop">0/0</b></div>
+      <div class="res age"><b id="rAge"></b><span id="rAgeBar"><em></em></span></div>
+      <div class="res"><i data-i="sun" id="wIcon"></i><span id="rWx"></span></div>
+      <div class="res"><b id="rTime">0:00</b></div>
+      <button id="btnMenu" class="iron">Menu</button>
+    </div>
+
+    <div id="console">
+      <div class="bay left">
+        <div class="inset"><canvas id="mini" width="220" height="220"></canvas></div>
+        <div class="dials">
+          <button data-dial="idle" title="Next idle builder (Tab)"><i data-i="builder"></i><u id="idleN"></u></button>
+          <button data-dial="army" title="Select whole army (G)"><i data-i="army"></i></button>
+          <button data-dial="home" title="Go to your capital (H)"><i data-i="home"></i></button>
+          <button data-dial="in" title="Zoom in"><i data-i="plus"></i></button>
+          <button data-dial="out" title="Zoom out"><i data-i="minus"></i></button>
+          <button data-dial="none" title="Deselect (Esc)"><i data-i="x"></i></button>
+        </div>
+      </div>
+      <div class="horn"></div>
+      <div class="bay mid">
+        <div class="inset port"><canvas id="port" width="200" height="200"></canvas><div class="bar hp"><em></em><span></span></div><div class="bar mp"><em></em><span></span></div></div>
+        <div class="info"><h2 id="iName"></h2><p id="iSub"></p><div id="iSlots"></div><button id="possess">Possess in 1st person <kbd>F</kbd></button></div>
+      </div>
+      <div class="horn flip"></div>
+      <div class="bay right"><div id="acts"></div></div>
+    </div>
+    <div id="tip" hidden></div>
+
+    <div id="fpui" hidden>
+      <canvas id="fpmini" width="160" height="160"></canvas>
+      <div class="fpbox"><b id="fName"></b><div class="bar hp"><em></em><span></span></div><small id="fSub"></small></div>
+      <div id="squad"><button data-sq="rally"><kbd>1</kbd> Rally</button><button data-sq="attack"><kbd>2</kbd> Attack</button><button data-sq="hold"><kbd>3</kbd> Hold</button></div>
+      <div id="fAb"><i></i><em></em><kbd>E</kbd></div>
+      <div id="fHint"></div>
+    </div>
+    <div id="cine" hidden><div class="lb"><b id="cT"></b><span id="cS"></span><div id="cB"><em></em></div></div><button id="cX">Step outside <kbd>Esc</kbd></button></div>
+    <div id="toasts" aria-live="polite"></div>
+    <div id="banner" hidden></div>
+  </div>
+
+  <div id="fade"></div>
+
+  <div id="load" class="screen"><div class="scroll small"><h1>Epoch Siege</h1><p id="loadT">Raising the banners</p><div id="loadB"><em></em></div></div></div>
+
+  <div id="menu" class="screen" hidden>
+    <div class="scroll">
+      <header><h1>Epoch Siege</h1><p>Empires at War</p></header>
+      <div class="cols">
+        <section>
+          <h3>Battlefield</h3>
+          <div id="themes"></div>
+        </section>
+        <section>
+          <h3>Deployment</h3>
+          <div id="modes">
+            <button data-mode="citadel"><b>Citadel</b><span>A capital, four builders, 400 gold</span></button>
+            <button data-mode="strike"><b>Strike Force</b><span>Plus eight troops, but 250 gold</span></button>
+          </div>
+          <label>Starting age <output id="oAge"></output><input id="fAge" type="range" min="1" max="10" step="1" value="1"></label>
+          <h3>Computer opponent</h3>
+          <div id="levels"></div><p id="lvNote"></p>
+          <button id="go" class="primary">March to War</button>
+          <div class="row"><button data-open="help">How to play</button><button data-open="opts">Settings</button></div>
+          <a class="couch" href="/">Back to Coop Couch</a>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div id="pause" class="screen" hidden><div class="scroll small"><h1>Truce</h1>
+    <button id="resume" class="primary">Resume the war</button><button data-open="help">How to play</button><button data-open="opts">Settings</button><button id="quit">Leave this war</button><a class="couch" href="/">Back to Coop Couch</a></div></div>
+
+  <div id="opts" class="screen" hidden><div class="scroll small"><h1>Settings</h1>
+    <label>Brightness <output></output><input data-opt="bright" type="range" min="0.5" max="1.8" step="0.05"></label>
+    <label>Sound <output></output><input data-opt="vol" type="range" min="0" max="1" step="0.05"></label>
+    <label>Look speed <output></output><input data-opt="sens" type="range" min="0.3" max="3" step="0.1"></label>
+    <label>Graphics <output></output><input data-opt="gfx" type="range" min="1" max="3" step="1"></label>
+    <label class="chk"><input data-opt="edge" type="checkbox"> Scroll when the mouse touches the screen edge</label>
+    <button class="primary" data-close>Done</button></div></div>
+
+  <div id="help" class="screen" hidden><div class="scroll"><h1>How to play</h1><div class="helpgrid" id="helpT"></div><button class="primary" data-close>Done</button></div></div>
+
+  <div id="over" class="screen" hidden><div class="scroll small"><h1 id="ovT"></h1><p id="ovS"></p><div id="ovG"></div><button id="again" class="primary">Fight another war</button><a class="couch" href="/">Back to Coop Couch</a></div></div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>

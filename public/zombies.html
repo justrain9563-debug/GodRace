@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#07090c">
+  <title>Outbreak: Overlord</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Special+Elite&family=Black+Ops+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+
+<!-- ================================================================ HOST -->
+<section id="host-root" hidden>
+  <div id="viewport"></div>
+
+  <div id="hud" hidden>
+    <div id="blood"></div>
+    <div id="gasfx"></div>
+    <div id="slowfx"></div>
+    <div id="flashfx"></div>
+    <div id="empfx" hidden></div>
+    <div id="downfx" hidden><b>DOWNED</b><span></span></div>
+    <div id="dmgdir"></div>
+
+    <div id="round">1</div>
+    <div id="rule" hidden></div>
+    <div id="ext-timer" hidden></div>
+    <div id="banner"></div>
+    <div id="cmd-status"></div>
+    <div id="killfeed"></div>
+    <div id="mate" hidden></div>
+
+    <div id="crosshair"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="dot"></i></div>
+    <div id="hitmarker"><i></i><i></i><i></i><i></i></div>
+    <div id="scope" hidden></div>
+    <div id="popups"></div>
+    <div id="prompt"></div>
+    <div id="revive-bar" hidden><i></i><span>REVIVING…</span></div>
+    <div id="status"></div>
+    <div id="pups"></div>
+    <div id="streak"></div>
+    <div id="ammo-warn" hidden>OUT OF AMMO — buy ammo at a wall-buy or knife (V)</div>
+
+    <div id="bl">
+      <div id="perks"></div>
+      <div class="pts-wrap"><div id="points">500</div></div>
+      <div id="hp-wrap">
+        <div id="armor-bar"><i></i></div>
+        <div id="hp-bar"><i></i><span id="hp-txt">100</span></div>
+      </div>
+    </div>
+    <div id="weapon">
+      <div id="equip"></div>
+      <div id="wname">M1911</div>
+      <div id="ammo"><span id="mag">8</span><span class="sep">/</span><span id="res">40</span></div>
+    </div>
+  </div>
+
+  <div id="lobby">
+    <div class="lobby-inner">
+      <header>
+        <h1 class="title">OUTBREAK<span>:</span> <em>OVERLORD</em></h1>
+        <p class="tag">Asymmetric zombie survival — Survivors vs. a Commander</p>
+        <a href="/" class="ghost arcade-back">◀ Coop Couch</a>
+        <button id="settingsBtn" class="ghost settings-btn">⚙ Settings</button>
+      </header>
+      <div class="lobby-grid">
+        <div class="panel modes">
+          <h2>Game Mode</h2>
+          <label class="mode"><input type="radio" name="mode" value="versus" checked>
+            <div><b>1v1 Versus</b><span>A Commander on a phone or second screen runs the horde.</span></div></label>
+          <label class="mode"><input type="radio" name="mode" value="solo">
+            <div><b>Solo Classic</b><span>AI director, escalating rounds, extract at 25,000.</span></div></label>
+          <label class="mode"><input type="radio" name="mode" value="endless">
+            <div><b>Endless</b><span>No extraction. Survive as long as you can — local leaderboard.</span></div></label>
+          <label class="mode"><input type="radio" name="mode" value="gauntlet">
+            <div><b>Gauntlet</b><span>A twisted new rule every round.</span></div></label>
+          <p id="modeDesc" class="note"></p>
+          <label class="toggle"><input type="checkbox" id="coopToggle"> <span><b>Co-op</b> — let a second Survivor join from another browser</span></label>
+          <label class="toggle"><input type="checkbox" id="splitTest"> <span>Test Solo / Split-Tab — start Versus without waiting (Commander can join later)</span></label>
+          <div id="seriesRow" class="series-row">
+            <label class="toggle"><input type="checkbox" id="seriesToggle"> <span><b>Role-swap series</b> — best of two, swap seats after match 1</span></label>
+            <div class="names"><input id="p1name" type="text" maxlength="16" placeholder="Player 1" aria-label="Player 1 name"><input id="p2name" type="text" maxlength="16" placeholder="Player 2" aria-label="Player 2 name"></div>
+          </div>
+          <button id="openCmdTab" class="ghost">⧉ Open Commander in a new tab</button>
+          <button id="startBtn" class="primary" disabled>PREPARING WORLD…</button>
+        </div>
+        <div class="panel join">
+          <h2>Commander Join</h2>
+          <div id="qr"><img alt="Commander join QR code"></div>
+          <div class="code">ROOM <b id="roomCode">····</b></div>
+          <div id="joinUrl" class="url"></div>
+          <div id="altUrls" class="alts"></div>
+          <div id="cmdState" class="cmdstate">Commander: not connected</div>
+          <p class="note">Scan with a phone on the <b>same Wi-Fi</b>. If it won't load, allow Node.js through your firewall (private network).</p>
+          <div class="coop-join dim">
+            <h2>Co-op Survivor 2</h2>
+            <div id="coopQr"><img alt="Co-op join QR code"></div>
+            <div id="coopUrl" class="url"></div>
+            <div id="guestState" class="cmdstate">Survivor 2: not connected</div>
+            <button id="openCoopTab" class="ghost">⧉ Open Survivor 2 in a new tab</button>
+          </div>
+        </div>
+        <div class="panel controls">
+          <div id="hubSetup" hidden></div>
+          <h2>Survivor Controls</h2>
+          <ul class="keys">
+            <li><kbd>W A S D</kbd> move · <kbd>Shift</kbd> sprint</li>
+            <li><kbd>C</kbd>/<kbd>Ctrl</kbd> crouch · slide while sprinting</li>
+            <li><kbd>Space</kbd> jump · mantle low cover</li>
+            <li><kbd>LMB</kbd> fire · <kbd>RMB</kbd> aim</li>
+            <li><kbd>R</kbd> reload · <kbd>V</kbd>/<kbd>F</kbd> knife</li>
+            <li><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> / wheel swap weapons</li>
+            <li><kbd>G</kbd> frag grenade · <kbd>Q</kbd> tactical (decoy / sentry)</li>
+            <li><kbd>L</kbd> flashlight · <kbd>E</kbd> buy / interact / hold to rebuild &amp; revive</li>
+            <li>🎮 Gamepad supported (standard layout)</li>
+          </ul>
+          <h2>Objective</h2>
+          <p class="obj">Turn on the <b>power</b>, earn <b>25,000 points</b>, open the <b>Rooftop</b>, call the helicopter, survive <b>45 s</b> and board it. The <b>subway train</b> (needs power) runs to the <b>Harbor Docks</b> and <b>Mercy Hospital</b>, where the best guns are. Find the 3 <b>Cryo Blaster</b> parts… and maybe a few glowing skulls.</p>
+          <h2>Endless Leaderboard</h2>
+          <div id="leaderboard"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="guestWait" hidden>
+    <div class="box">
+      <h1 class="title small">OUTBREAK<span>:</span> <em>OVERLORD</em></h1>
+      <h3>CO-OP · SURVIVOR 2</h3>
+      <p>Connecting…</p>
+      <small>Survivor 1 must tick <b>Co-op</b> in their lobby and start the match.</small>
+      <div class="go-btns"><button class="ghost to-hub">◀ Coop Couch (all games)</button></div>
+    </div>
+  </div>
+
+  <div id="pause" hidden>
+    <div class="box">
+      <h2>PAUSED</h2>
+      <button id="resumeBtn" class="primary">RESUME</button>
+      <button id="pauseSettings" class="ghost">⚙ Settings</button>
+      <button id="quitBtn" class="ghost">Quit to lobby</button>
+      <button class="ghost to-hub">◀ Coop Couch (all games)</button>
+      <p class="pad-hint">🎮 D-pad moves · A selects · B goes back · Start resumes</p>
+    </div>
+  </div>
+
+  <div id="settings" hidden>
+    <div class="box">
+      <h2>SETTINGS</h2>
+      <div class="set-grid">
+        <label>Field of view <input id="setFov" type="range" min="60" max="110" step="1"><output></output></label>
+        <label>Sensitivity <input id="setSens" type="range" min="0.2" max="3" step="0.05"><output></output></label>
+        <label>Invert Y <input id="setInvert" type="checkbox"><output></output></label>
+        <label>Master volume <input id="setMaster" type="range" min="0" max="1" step="0.05"><output></output></label>
+        <label>Effects volume <input id="setSfx" type="range" min="0" max="1" step="0.05"><output></output></label>
+        <label>Ambience volume <input id="setAmb" type="range" min="0" max="1" step="0.05"><output></output></label>
+        <label>Shadows <input id="setShadows" type="checkbox"><output></output></label>
+        <label>Bloom <input id="setBloom" type="checkbox"><output></output></label>
+        <label>Resolution scale <input id="setRes" type="range" min="0.5" max="2" step="0.25"><output></output></label>
+      </div>
+      <button id="setClose" class="primary">DONE</button>
+    </div>
+  </div>
+
+  <div id="gameover" hidden>
+    <div class="box">
+      <h1 id="go-title">GAME OVER</h1>
+      <h3 id="go-sub"></h3>
+      <div id="go-stats"></div>
+      <div id="go-cmd" hidden></div>
+      <div class="go-charts"><canvas id="go-chart"></canvas><canvas id="go-chart2" hidden></canvas></div>
+      <div id="go-series" hidden></div>
+      <div id="go-board" hidden></div>
+      <div class="go-btns">
+        <button id="replayBtn" class="ghost" hidden>▶ KILL CAM (last 10s)</button>
+        <button id="lobbyBtn" class="primary">RETURN TO LOBBY</button>
+        <button class="ghost to-hub">◀ Coop Couch (all games)</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="replay" hidden>
+    <div class="box">
+      <canvas id="replayCanvas"></canvas>
+      <div class="go-btns"><button id="replayAgain" class="ghost">↻ Replay</button><button id="replayClose" class="primary">CLOSE</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================ COMMANDER -->
+<section id="cmd-root" hidden>
+  <div id="c-top"></div>
+  <div id="c-hint"></div>
+  <canvas id="c-map"></canvas>
+  <div id="c-toast"></div>
+  <div id="c-side">
+    <button id="c-surge">SURGE</button>
+    <button id="c-drawer-btn">⚗ UPGRADES</button>
+  </div>
+  <div id="c-bar"></div>
+  <aside id="c-drawer"></aside>
+  <div id="c-overlay" hidden></div>
+  <div id="c-join" hidden>
+    <div class="jbox">
+      <h1 class="title small">OUTBREAK<span>:</span> <em>OVERLORD</em></h1>
+      <p>Enter the 4-letter room code shown on the host screen.</p>
+      <input id="c-code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD">
+      <button id="c-joinBtn" class="primary">JOIN AS COMMANDER</button>
+      <div id="c-err"></div>
+      <a class="ghost to-hub-link" href="/">◀ Coop Couch (all games)</a>
+    </div>
+  </div>
+</section>
+
+<script type="module">
+  const p = new URLSearchParams(location.search);
+  const showError = (e) => {
+    console.error(e);
+    const d = document.createElement('div');
+    d.className = 'boot-error';
+    d.innerHTML = '<b>Failed to load the game.</b><br>' + (e && e.message ? e.message : e) +
+      '<br><small>Three.js loads from unpkg.com — this device needs internet access the first time.</small>';
+    document.body.appendChild(d);
+  };
+  (p.has('join') ? import('./commander.js') : import('./host.js')).catch(showError);
+</script>
+</body>
+</html>
