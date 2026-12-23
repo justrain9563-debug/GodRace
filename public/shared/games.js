@@ -1,6 +1,8 @@
 // ============================================================================
 // shared/games.js — the Coop Couch shelf. To add a game: put its folder in
-// /public, add an entry here, and give it a `.g-<id>` style in hub.css.
+// /public, add an entry here, a box picture shared/art/box_<id>.jpg (480 x 640), and a
+// `.t-<id>` title font in hub.css.
+//   shots     pictures the TV shows    spine  colour of the box's side
 //   local     how many players can share this screen
 //   fits()    one line about how the current couch will play it
 //   controls  device ('kbm' | 'pad' | 'phone') -> [action, keys]
@@ -10,7 +12,7 @@ export const GAMES = [
   {
     id: 'zombies',
     title: 'OUTBREAK<em>:</em> OVERLORD',
-    art: '🧟',
+    shots: ['shared/art/tv_zombies.jpg'], spine: '#5e130d',
     tag: 'Hold out against the horde. A friend on a phone can run it.',
     url: '/zombies.html',
     local: 4,
@@ -32,7 +34,7 @@ export const GAMES = [
   {
     id: 'race',
     title: 'Raceway Realm',
-    art: 'Raceway<br>Realm',
+    shots: ['shared/art/tv_race.jpg', 'race/img/dragonmaw.jpg', 'race/img/skycitadel.jpg', 'race/img/fairday.jpg', 'race/img/frostpeak.jpg'], spine: '#6d2018',
     tag: 'Medieval kart racing, with a giant Hand of God in the sky.',
     url: '/race/index.html',
     local: 2,
@@ -55,7 +57,7 @@ export const GAMES = [
   {
     id: 'epoch',
     title: 'Epoch Siege',
-    art: 'Epoch<br>Siege',
+    shots: ['shared/art/tv_epoch.jpg', 'shared/art/tv_epoch2.jpg'], spine: '#3b2413',
     tag: 'Lead an empire through ten ages, then step into the boots of any soldier.',
     url: '/epoch/index.html',
     local: 1,
@@ -65,6 +67,23 @@ export const GAMES = [
     controls: {
       kbm: [['Select · box select', 'LMB · drag'], ['Move / attack / mine', 'RMB'], ['Move the view', 'W A S D / screen edge'], ['Turn · zoom', 'Q E · wheel'], ['Build and train', '1 to 9'], ['Possess a unit · return', 'F'], ['First person: strike · aim · ability', 'LMB · RMB · E'], ['Pause', 'Esc']],
       pad: [['Move the view · turn/zoom', 'Left stick · right stick'], ['Select · hold for a circle', 'A'], ['Move / attack / mine', 'X'], ['Pick · press console button', 'D-pad · RT'], ['Army · idle builder', 'RB · LB'], ['Possess a unit · return', 'Y'], ['First person: strike · aim · ability', 'RT · LT · X'], ['Pause', 'Start']],
+      phone: [['Phones', "Can't join this one yet"]],
+      net: [['Online friends', "Can't join this one yet"]],
+    },
+  },
+  {
+    id: 'halflight',
+    title: 'Halflight',
+    shots: ['halflight/art/title.jpg', 'shared/art/tv_halflight2.jpg', 'shared/art/tv_halflight3.jpg'], spine: '#2b1a55',
+    tag: 'The sun broke in two. Pick Light or Dark, learn moves, take new forms and win the sky.',
+    url: '/halflight/index.html',
+    local: 2,
+    playLabel: 'Choose a Side',
+    fits: (local) => (local <= 1 ? 'One fighter, full screen. The computer plays the other five.' : 'Two fighters side by side, as allies or as rivals. The computer plays the rest.'),
+    overWarn: (local) => `Halflight holds 2 fighters on one screen. ${local === 3 ? 'Player 3 sits' : 'Players 3 and 4 sit'} this one out.`,
+    controls: {
+      kbm: [['Move · look', 'W A S D · mouse'], ['Strike · guard', 'LMB · RMB'], ['Jump, again to leap', 'Space'], ['Dash · charge or absorb', 'Shift · Q'], ['Your spells · ultimate', '1 2 3 4 · V'], ['Transform · lock on', 'R · F'], ['Spells · Hall of Forms', 'Tab · T'], ['Healing flask', 'E'], ['Pause', 'Esc']],
+      pad: [['Move · look', 'Left stick · right stick'], ['Strike · guard', 'X · LB'], ['Jump, again to leap', 'A'], ['Dash · charge or absorb', 'B · LT'], ['Your spells · ultimate', 'Hold RB + A B X Y · RT'], ['Transform · lock on', 'Y · click R-stick'], ['Spells · Hall of Forms', 'Back · D-pad down'], ['Healing flask', 'D-pad up'], ['Pause', 'Start']],
       phone: [['Phones', "Can't join this one yet"]],
       net: [['Online friends', "Can't join this one yet"]],
     },

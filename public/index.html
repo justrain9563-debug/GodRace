@@ -3,48 +3,42 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#140d1c">
+  <meta name="theme-color" content="#1d3a33">
   <title>Coop Couch</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='12' width='26' height='12' rx='4' fill='%23c2563a'/%3E%3Crect x='6' y='7' width='20' height='9' rx='3' fill='%23e07a52'/%3E%3Crect x='5' y='23' width='3' height='4' fill='%23452'/%3E%3Crect x='24' y='23' width='3' height='4' fill='%23452'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='12' width='26' height='12' rx='4' fill='%237a4a2a'/%3E%3Crect x='6' y='7' width='20' height='9' rx='3' fill='%23a86a3c'/%3E%3Crect x='5' y='23' width='3' height='4' fill='%232a1a0c'/%3E%3Crect x='24' y='23' width='3' height='4' fill='%232a1a0c'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Bungee+Shade&family=Nunito:wght@600;800;900&family=Black+Ops+One&family=UnifrakturCook:wght@700&family=IM+Fell+English&family=Cinzel:wght@900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Barlow:wght@500;600;700;800&family=Black+Ops+One&family=UnifrakturCook:wght@700&family=Cinzel:wght@900&family=Marcellus+SC&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="shared/hub.css">
 </head>
 <body>
-  <div class="room" aria-hidden="true"><i class="window"></i><i class="lamp"></i><i class="glow"></i></div>
-
-  <header class="sign">
-    <h1><span>COOP</span><span>COUCH</span></h1>
-    <p>Grab a controller. Grab a seat.</p>
+  <header class="hero">
+    <div class="stage">
+      <img class="photo" src="shared/art/room.jpg" alt="">
+      <h1 class="sr">Coop Couch</h1>
+      <div class="tube" aria-hidden="true"><div id="show"></div><i class="snow"></i></div>
+      <section id="about" aria-live="polite"></section>
+      <nav id="games" aria-label="Pick a game"></nav>
+    </div>
   </header>
 
-  <main>
-    <section class="block">
-      <div class="label"><b>1</b> Who's on the couch?</div>
-      <div class="count" id="countSeg" role="group" aria-label="Number of players">
-        <button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button>
-        <span id="splitNote"></span>
-      </div>
-      <div class="couch">
-        <div class="backrest"></div>
-        <div class="arm l"></div>
-        <div class="cushions" id="seats"></div>
-        <div class="arm r"></div>
-        <div class="legs"><i></i><i></i></div>
-      </div>
-      <div class="notes">
-        <span class="notes-h">Quick setups</span>
-        <button data-preset="kbm">🖱 Just me, keyboard &amp; mouse</button>
-        <button data-preset="kbm+phone">🖱 Me + 📱 a friend on their phone</button>
-        <button data-preset="2pad">🎮🎮 Two controllers</button>
-        <button data-preset="kbm+pad">🖱 + 🎮 Keyboard and a controller</button>
-        <button data-preset="kbm+net">🖱 Me + 🌐 a friend online</button>
-        <button data-preset="4pad">🎮×4 Four controllers</button>
-      </div>
-    </section>
+  <section class="sofa" id="couch">
+    <img class="photo" src="shared/art/couch.jpg" alt="" loading="lazy">
+    <div class="in">
+      <div class="head"><h2>Who's on the couch?</h2>
+        <div class="count" id="countSeg" role="group" aria-label="Number of players"><button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button><span id="splitNote"></span></div></div>
+      <div class="seats" id="seats"></div>
+      <div class="notes" id="presets"><b>Quick setups</b></div>
+    </div>
+  </section>
 
-    <section class="block joinbox">
+  <main>
+    <section class="testers">
+      <h2>Which controller is which?</h2>
+      <p class="hint">Press any button on a controller. Its TV shows what you press, with its number underneath. Then give that number to a seat above.</p>
+      <div id="pads"></div>
+    </section>
+    <section class="joinbox">
       <form id="joinForm">
         <label for="joinCode">Got a code from a friend?</label>
         <input id="joinCode" maxlength="5" placeholder="CODE" autocomplete="off" spellcheck="false">
@@ -52,19 +46,9 @@
         <p id="joinNote">Race codes have five characters. Outbreak codes have four letters.</p>
       </form>
     </section>
-
-    <section class="block">
-      <div class="label"><b>2</b> Which controller is which?</div>
-      <p class="hint">Press any button on a controller. Its TV lights up, its number shows on top, and every button you press lights up on the picture. Then put it on a cushion above.</p>
-      <div id="pads"></div>
-    </section>
-
-    <section class="block">
-      <div class="label"><b>3</b> Pick a game</div>
-      <div id="games"></div>
-    </section>
   </main>
-  <footer>🎮 Controllers work here too: D-pad or stick to move, <b>A</b> to press.</footer>
+  <footer>Controllers work here too: D-pad or stick to move, <b>A</b> to press, <b>B</b> to go back.</footer>
+  <dialog id="guide"></dialog>
 
   <script type="module" src="shared/hub.js"></script>
 </body>
