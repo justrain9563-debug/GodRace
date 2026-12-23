@@ -39,8 +39,18 @@
         <button data-preset="kbm+phone">🖱 Me + 📱 a friend on their phone</button>
         <button data-preset="2pad">🎮🎮 Two controllers</button>
         <button data-preset="kbm+pad">🖱 + 🎮 Keyboard and a controller</button>
+        <button data-preset="kbm+net">🖱 Me + 🌐 a friend online</button>
         <button data-preset="4pad">🎮×4 Four controllers</button>
       </div>
+    </section>
+
+    <section class="block joinbox">
+      <form id="joinForm">
+        <label for="joinCode">Got a code from a friend?</label>
+        <input id="joinCode" maxlength="5" placeholder="CODE" autocomplete="off" spellcheck="false">
+        <button type="submit" data-join="1">Join them</button>
+        <p id="joinNote">Race codes have five characters. Outbreak codes have four letters.</p>
+      </form>
     </section>
 
     <section class="block">

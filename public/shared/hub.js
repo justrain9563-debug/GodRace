@@ -7,13 +7,13 @@ import { GAMES } from './games.js';
 import { listPads, padName, drawPadSvg, loadSetup, saveSetup } from './pads.js';
 
 const $ = (s) => document.querySelector(s);
-const DEV = { kbm: ['🖱', 'Keyboard & mouse'], pad: ['🎮', 'Controller'], phone: ['📱', 'Phone'] };
+const DEV = { kbm: ['🖱', 'Keyboard & mouse'], pad: ['🎮', 'Controller'], phone: ['📱', 'Phone'], net: ['🌐', 'Online friend'] };
 let setup = loadSetup();
 let lastPressedPad = -1;
 const testers = new Map();
 
 const players = () => setup.players;
-const localCount = () => players().filter((p) => p.device !== 'phone').length;
+const localCount = () => players().filter((p) => p.device !== 'phone' && p.device !== 'net').length;
 
 function freePad() {
   const used = new Set(players().filter((p) => p.device === 'pad').map((p) => p.pad));
@@ -34,6 +34,7 @@ function preset(k) {
   setup.players = {
     kbm: [{ device: 'kbm' }],
     'kbm+phone': [{ device: 'kbm' }, { device: 'phone' }],
+    'kbm+net': [{ device: 'kbm' }, { device: 'net' }],
     '2pad': [{ device: 'pad', pad: pad(0) }, { device: 'pad', pad: pad(1) }],
     'kbm+pad': [{ device: 'kbm' }, { device: 'pad', pad: pad(0) }],
     '4pad': [0, 1, 2, 3].map((i) => ({ device: 'pad', pad: pad(i) })),
@@ -59,8 +60,9 @@ function seatHtml(p, i) {
     ? `<div class="padpick">${[0, 1, 2, 3].map((k) => `<button data-seat="${i}" data-pad="${k}" aria-pressed="${p.pad === k}" class="${pads.some((x) => x.index === k) ? '' : 'missing'}" title="Controller ${k + 1}${pads.some((x) => x.index === k) ? '' : ' (not found yet)'}">${k + 1}</button>`).join('')}</div>
        <small>${pads.some((x) => x.index === p.pad) ? `Controller ${p.pad + 1} ✓ found` : `Controller ${p.pad + 1} not found yet: press a button on it`}</small>`
     : p.device === 'phone' ? '<small>Plays on their own phone: scans the QR code the game shows.</small>'
+      : p.device === 'net' ? '<small>On their own computer, anywhere. The game gives you a link and a code to send them.</small>'
       : '<small>Uses this computer\'s keyboard and mouse.</small>';
-  const where = p.device === 'phone' ? 'on phone' : 'on screen';
+  const where = p.device === 'phone' ? 'on phone' : p.device === 'net' ? 'online' : 'on screen';
   return `<div class="cushion p${i + 1}"><div class="who"><b>P${i + 1}</b><span>${where}</span></div><div class="devs">${devs}</div>${pick}</div>`;
 }
 
@@ -128,9 +130,23 @@ document.addEventListener('click', (e) => {
   } else if (t.dataset.game) {
     const g = GAMES.find((x) => x.id === t.dataset.game);
     saveSetup(setup);
-    location.href = `${g.url}?players=${Math.max(1, Math.min(localCount(), g.local))}`;
+    location.href = `${g.url}?players=${Math.max(1, Math.min(localCount(), g.local))}${g.online && players().some((p) => p.device === 'net') ? '&online=1' : ''}`;
   }
 });
+
+// ---- a friend's code: five characters is a race room, four letters is an Outbreak room
+const codeOf = () => $('#joinCode').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+$('#joinCode').addEventListener('input', () => {
+  $('#joinNote').innerHTML = codeOf().length === 4 ? 'Outbreak code: Join them makes you Survivor 2. <button type="button" data-cmd="1">Be the Commander instead</button>' : codeOf().length === 5 ? 'Raceway Realm code. You will land in their room.' : 'Race codes have five characters. Outbreak codes have four letters.';
+});
+$('#joinForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const c = codeOf();
+  if (c.length === 5) location.href = `/race/index.html?join=${c}`;
+  else if (c.length === 4) location.href = `/zombies.html?coop=${c}`;
+  else { $('#joinNote').textContent = 'That code is too short. Race codes have five characters, Outbreak codes have four.'; $('#joinCode').focus(); }
+});
+$('#joinNote').addEventListener('click', (e) => { if (e.target.dataset.cmd) location.href = `/?join=${codeOf()}`; });
 
 // ---- controllers: light up the pressed one, and drive the page (D-pad/stick moves focus, A presses, B goes back up)
 const prevB = {};

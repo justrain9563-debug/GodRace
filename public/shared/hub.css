@@ -185,3 +185,12 @@ footer { text-align: center; color: var(--dim); padding: 0 0 22vh; font-size: 14
 .g-soon { min-height: 300px; display: grid; place-items: center; text-align: center; border: 3px dashed #ffffff30; background: #00000030; box-shadow: none; color: var(--dim); padding: 20px; }
 .g-soon b { display: block; font: 400 26px var(--disp); color: var(--ink); }
 kbd { font: 800 12px var(--body); padding: 1px 6px; border: 1px solid currentColor; border-bottom-width: 3px; border-radius: 4px; }
+
+/* ---------- a friend's code */
+.joinbox form { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 18px 22px; border-radius: 16px; background: #00000038; border: 3px solid var(--neon2); box-shadow: 0 0 22px #43e3ff33; }
+.joinbox label { font: 400 clamp(18px, 2.4vw, 24px) var(--disp); }
+.joinbox input { width: 7.2em; padding: 8px 12px; border: 0; border-radius: 10px; background: #fff; color: #1d1228; font: 400 28px var(--disp); letter-spacing: 3px; text-transform: uppercase; text-align: center; }
+.joinbox input::placeholder { color: #a99ab0; }
+.joinbox button { border: 0; border-radius: 12px; padding: 13px 20px; font: 400 18px var(--disp); color: #2a1606; background: var(--brass); box-shadow: 0 5px 0 #8a5d16; cursor: pointer; }
+.joinbox p { flex-basis: 100%; margin: 0; color: var(--dim); }
+.joinbox p button { font-size: 14px; padding: 7px 12px; }

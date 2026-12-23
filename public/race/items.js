@@ -125,6 +125,7 @@ function useItem(k, back) {
 }
 const tough = k => k.star > 0 || k.ram > 0 || k.ghostly > 0 || k.inv > 0 || k.fall > 0 || k.out || k.done || !!k.shot;
 function doUse(k, it, back, seed) { // runs everywhere
+  fed(k);
   const R = race, rnd = rng(seed), own = k.own, r = R.order.indexOf(k), ahead = R.order.slice(0, r).filter(o => !o.done && !o.out), next = ahead[ahead.length - 1], others = R.karts.filter(o => o !== k), h = k.h + (back ? Math.PI : 0), s = Math.sin(k.h), c = Math.cos(k.h);
   const each = (L, f) => L.forEach(o => { if (o.own && !tough(o)) f(o); }), guard = o => { if (o.ward > 0) { o.ward = 0; return true; } return false; }, drop = (key, dist = 3.6, side = 0, o) => { if (own) castZone({ k: key, x: k.x - s * dist + c * side, z: k.z - c * dist - s * side, i: k.idx, by: k.id, ...o }); };
   const shoot = (type, o) => { const a = o.h === undefined ? h : o.h, m = itemMesh(o.look || type), rig = rigUp(m); rigTo(rig, k.idx); R.proj.push({ rig, type, by: k.id, idx: k.idx, x: k.x + Math.sin(a) * 3.6, z: k.z + Math.cos(a) * 3.6, y: k.y, h: a, t: 0, m, d: 0, ...o, h: a }); }, snd = (n, v = 1) => { const f = R.focus, d = f ? Math.hypot(k.x - f.x, k.z - f.z) : 0; if (k.me || d < 70) Sound.fx(n, k.me ? v : v * .4); };

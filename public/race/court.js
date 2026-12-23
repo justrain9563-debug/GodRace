@@ -103,9 +103,9 @@ const Court = X => {
   const mul = q => { const id = pets().on, n = id ? level(id) : 0; return q === 'bst' && id === 'drake' ? 1 + n * .07 : q === 'coin' && id === 'owl' ? 1 + n * .05 : q === 'stake' && id === 'dog' ? 1 - n * .12 : 1; };
 
   // ---------- what goes on the cart
-  function fit(add, own, bike) {
-    const w = cup().wins; if (w) { const y = .92, z = bike ? 1.2 : 1.72, L = []; for (const q of [-1, 1]) for (let i = 0; i < 8; i++) { const a = .25 + i * .33; L.push(part(sph(.1, 6), i % 2 ? GOLD : '#ffe27a', q * Math.sin(a) * .42, -Math.cos(a) * .42, 0, 0, 0, q * a, .55, 1.5, .4)); } for (let i = 1; i < Math.min(6, w); i++) L.push(part(sph(.08, 7), '#d8324a', (i - (Math.min(6, w)) / 2) * .2, -.02, .05)); own('laurel', add(L, 0, y, z)); }
-    const T = pets(), ty = T.egg && !T.own.includes('drake') ? 'egg' : T.on; if (!ty) return; const x = bike ? .55 : .98, y = 1.12, m = add(GEO[ty](), x, y, bike ? -.5 : -.55); m.scale.setScalar(ty === 'egg' ? .7 : .8 + (ty === 'egg' ? 0 : level(ty) * .05)); m.userData.y = y; own('pet', m);
+  function fit(add, own, bike, M) {
+    const w = cup().wins; if (w) { const y = bike ? 1.15 : .92, z = bike ? M.fore[0] + M.fore[1] + .12 : M.front(.92) + .07, L = []; for (const q of [-1, 1]) for (let i = 0; i < 8; i++) { const a = .25 + i * .33; L.push(part(sph(.1, 6), i % 2 ? GOLD : '#ffe27a', q * Math.sin(a) * .42, -Math.cos(a) * .42, 0, 0, 0, q * a, .55, 1.5, .4)); } for (let i = 1; i < Math.min(6, w); i++) L.push(part(sph(.08, 7), '#d8324a', (i - (Math.min(6, w)) / 2) * .2, -.02, .05)); own('laurel', add(L, 0, y, z)); }
+    const T = pets(), ty = T.egg && !T.own.includes('drake') ? 'egg' : T.on; if (!ty) return; const x = bike ? .55 : .74, y = bike ? 1.12 : clamp(M.top(.74, -.5), .9, 1.7), m = add(GEO[ty](), x, y, bike ? -.5 : -.55); m.scale.setScalar(ty === 'egg' ? .7 : .8 + (ty === 'egg' ? 0 : level(ty) * .05)); m.userData.y = y; own('pet', m);
   }
 
   // ---------- every step

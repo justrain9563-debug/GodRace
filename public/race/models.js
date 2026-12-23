@@ -63,7 +63,12 @@ const KARTS = [
   { name: 'Wheelwright', blurb: 'Bike. Tall wheel, top speed', spd: 2, acc: -1, han: 0, wgt: -1, bike: 1 },
   { name: 'Boar Chopper', blurb: 'Bike. Tusks first', spd: 1, acc: 0, han: 0, wgt: 0, bike: 1 },
   { name: 'Broom Cycle', blurb: 'Bike. Sweeps the corners', spd: -1, acc: 1, han: 2, wgt: -2, bike: 1 },
-];
+  // the truck, won in a secret mission and ridden after a rebirth (freight.js). Nobody else has one
+  { name: 'Old Hauler', blurb: 'Truck. Six wheels and a long memory', spd: 1, acc: -1, han: -1, wgt: 2, truck: 1 },
+  { name: 'Timber Truck', blurb: 'Truck. Mind the logs', spd: 1, acc: 0, han: -1, wgt: 2, truck: 1 },
+  { name: 'Iron Mule', blurb: 'Truck. Does not move over', spd: 1, acc: 0, han: -1, wgt: 3, truck: 1 },
+  { name: 'King of the Road', blurb: 'Truck. Number Nine, as she was meant to be', spd: 2, acc: 0, han: -1, wgt: 3, truck: 1 },
+], OPENK = 12; // how many of them just anybody may ride
 const I_ = (name, desc, o) => ({ name, desc, ...o });
 // odds: how often it appears for the leader, the middle and the back of the pack.
 const ITEMS = {
@@ -97,7 +102,7 @@ const RIG = [seatRig(1.05, -.6), seatRig(1, -.7), seatRig(1.2, -.75), seatRig(1.
   seatRig(1.3, -.3, { H: [0, 1.45, .75], a: [0, .857, -.516], grip: [.38, 1.82, .17], foot: [.35, 1.05, -.16] }),
   seatRig(1.35, -.75, { H: [0, 2.42, .74], a: [0, .982, -.186], grip: [.38, 1.87, -.24], crank: [1.05, -.55] }),
   seatRig(1.42, -.35, { H: [0, 1.6, .72], a: [0, .802, -.597], grip: [.42, 1.98, .13], foot: [.4, 1.22, -.13] }),
-  seatRig(1.6, -.35, { H: [0, 1.5, .72], a: [0, .857, -.516], grip: [.38, 2.1, .13], crank: [1.3, -.15] })];
+  seatRig(1.6, -.35, { H: [0, 1.5, .72], a: [0, .857, -.516], grip: [.38, 2.1, .13], crank: [1.3, -.15] }), ...[0, 1, 2, 3].map(() => seatRig(1.3, -.15))];
 const rod = (p, q, r, c, r2 = r, n = 8) => { const a = new V3(...p), d = new V3(...q).sub(a), g = new THREE.CylinderGeometry(r2, r, d.length(), n); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), d.clone().normalize())); a.addScaledVector(d, .5); return part(g, c, a.x, a.y, a.z); };
 const bench = ({ S: [y, z] }, floor, c, w = 1.2) => [part(box(w, .12, .66), WOOD2, 0, y - .12, z), part(box(w * .9, .09, .58), c, 0, y - .035, z), ...[-1, 1].map(q => part(box(.12, y - floor, .5), WOOD, q * w * .42, (y + floor) / 2 - .08, z))];
 const saddle = ([y, z], c) => [part(sph(.3, 14), c, 0, y - .06, z - .06, 0, 0, 0, .95, .3, 1.1), part(sph(.16, 10), c, 0, y - .05, z + .22, 0, 0, 0, .8, .4, 1.5), part(tor(.27, .03), GOLD, 0, y - .09, z - .06, Math.PI / 2, 0, 0, 1, 1.12, 1)];
@@ -111,7 +116,7 @@ function bikeParts(type, c, P) { // two wheels, with a frame that really joins t
 }
 function steerGeo(type, c) { // the part that turns in the rider's hands. On a bike it carries the fork too
   const key = 'steer' + type + c; if (GEO[key]) return GEO[key]; const { H, a, grip: [gx, gy, gz] } = RIG[type], P = [], lr = f => [f(1), f(-1)];
-  if (type < 8) { const q = new THREE.Quaternion().setFromUnitVectors(new V3(0, 0, 1), new V3(...a)), on = g => { g.applyQuaternion(q); return g.translate(...H); }, rim = [WOOD2, WOOD2, IRON, GOLD, WOOD2, '#565c68', 0, 0][type];
+  if (!KARTS[type].bike) { const q = new THREE.Quaternion().setFromUnitVectors(new V3(0, 0, 1), new V3(...a)), on = g => { g.applyQuaternion(q); return g.translate(...H); }, rim = [WOOD2, WOOD2, IRON, GOLD, WOOD2, '#565c68', 0, 0][type] || IRON;
     if (type === 6) P.push(rod([-gx - .06, H[1], H[2]], [gx + .06, H[1], H[2]], .045, '#efe6cf'), ...[-1, 1].flatMap(s => [part(sph(.075, 8), '#efe6cf', s * (gx + .1), H[1] + .05, H[2]), part(sph(.075, 8), '#efe6cf', s * (gx + .1), H[1] - .05, H[2])]), part(sph(.12, 10), '#efe6cf', 0, H[1], H[2]));
     else if (type === 7) P.push(part(on(new THREE.CylinderGeometry(.33, .22, .07, 20).rotateX(Math.PI / 2)), '#dfe3ea'), part(on(tor(.31, .03)), GOLD), part(on(tor(.2, .012)), '#aab2be'));
     else P.push(part(on(tor(gx, .045)), rim), ...[0, 1, 2].map(i => part(on(box(.05, gx * 2, .04).rotateZ(i * Math.PI / 3)), WOOD)), part(on(sph(.085, 10)), c), ...(type === 4 || type === 0 ? [0, 1, 2, 3, 4, 5].map(i => part(on(cyl(.025, .025, .12, 6).translate(0, gx + .09, 0).rotateZ(i * Math.PI / 3)), WOOD2)) : [])); }
@@ -124,6 +129,16 @@ function steerGeo(type, c) { // the part that turns in the rider's hands. On a b
   return GEO[key] = merge(P);
 }
 const crankGeo = () => GEO.crank || (GEO.crank = merge([1, -1].flatMap(q => [part(box(.05, .2, .06), IRON, q * .18, q * .05, 0), rod([q * .17, q * .1, 0], [q * .4, q * .1, 0], .03, IRON), part(box(.17, .05, .17), WOOD2, q * .31, q * .1, 0)]).concat(part(cyl(.13, .13, .03, 14), GOLD, .12, 0, 0, 0, 0, Math.PI / 2))));
+function truckParts(s, c, c2, P) { // a cab at the front, a long bed behind, and a little more of everything each time she grows
+  const TRIM = [WOOD2, IRON, IRON, GOLD][s], SIDE = [WOOD, WOOD, '#565c68', c][s], z0 = -2.75, z1 = -.72;
+  P.push(part(cyl(.07, .07, 2.5), IRON, 0, .55, -2.25, 0, 0, Math.PI / 2), part(box(1.3, .2, 4.9), IRON, 0, .62, -.25), part(box(1.75, .16, 1.5), WOOD2, 0, .74, .05), part(box(1.5, .72, 1.45), c, 0, 1.1, 1.52), part(box(1.6, .1, 1.5), TRIM, 0, 1.5, 1.52), part(box(1.3, .56, .1), '#2a2420', 0, 1.08, 2.27), ...[-.48, -.24, 0, .24, .48].map(x => part(box(.08, .56, .1), s > 1 ? GOLD : IRON, x, 1.08, 2.34)), part(box(2, .2, .22), IRON, 0, .62, 2.36), ...bench(RIG[12], .8, c2, 1.3), part(box(1.8, 1, .14), c, 0, 1.4, -.6));
+  for (const q of [-1, 1]) { P.push(part(box(.12, .56, 1.35), c, q * .88, 1.05, .1), part(box(.16, .1, 1.4), TRIM, q * .88, 1.36, .1), part(sph(.17, 10), '#ffe27a', q * .82, 1.2, 2.3), part(tor(.18, .04), GOLD, q * .82, 1.2, 2.33), part(cyl(.1, .13, 1.5 + s * .2, 10), IRON, q * .98, 1.75 + s * .1, -.74), part(tor(.11, .04), GOLD, q * .98, 2.45 + s * .2, -.74, Math.PI / 2)); // lamps and chimneys
+    P.push(part(box(.1, s === 2 ? .55 : .14, z1 - z0), SIDE, q * .98, s === 2 ? 1.2 : 1.42, (z0 + z1) / 2), part(box(.12, .12, z1 - z0), s === 3 ? GOLD : SIDE, q * .98, 1.12, (z0 + z1) / 2)); for (let i = 0; i < 4; i++) P.push(part(box(.14, .56, .14), TRIM, q * .98, 1.2, z0 + .1 + i * .6)); }
+  P.push(part(box(2, .14, z1 - z0), WOOD, 0, .9, (z0 + z1) / 2), part(box(2.05, .55, .1), SIDE, 0, 1.2, z0), part(box(2.1, .1, .16), TRIM, 0, 1.48, z0));
+  if (s === 1) for (const [x, y] of [[-.5, 1.18], [.05, 1.18], [.55, 1.18], [-.22, 1.5], [.3, 1.5]]) P.push(part(cyl(.24, .24, 1.75, 10), '#8a5a30', x, y, -1.75, Math.PI / 2), part(cyl(.2, .2, 1.8, 10), '#e0b878', x, y, -1.75, Math.PI / 2));
+  if (s === 2) { P.push(part(box(1.5, .1, 1.2), IRON, 0, 1.56, 1.5)); for (const q of [-1, 1]) for (let i = 0; i < 6; i++) P.push(part(sph(.05, 6), '#d8d8e0', q * 1.05, 1.36, z0 + .2 + i * .33), part(sph(.05, 6), '#d8d8e0', q * .62, 1.62, 1 + i * .2)); P.push(...[-1, 1].map(q => rod([q * .75, .6, 2.45], [q * .5, 1.35, 2.5], .06, '#d8d8e0')), rod([-.6, 1.3, 2.5], [.6, 1.3, 2.5], .06, '#d8d8e0')); }
+  if (s === 3) P.push(part(cyl(.2, .24, .16, 10), GOLD, 0, 1.62, 2), ...[0, 1, 2, 3, 4].map(i => part(cone(.05, .2, 5), GOLD, Math.sin(i * 1.257) * .18, 1.8, 2 + Math.cos(i * 1.257) * .18)), part(new THREE.CylinderGeometry(.97, .97, 1.5, 18, 1, true, -Math.PI / 2, Math.PI).rotateY(Math.PI / 2).rotateZ(Math.PI / 2).rotateY(Math.PI / 2), '#f4e6c4', 0, 1.45, -1.8), ...[-2.5, -1.8, -1.1].map(z => part(tor(.98, .05, Math.PI), c, 0, 1.45, z)));
+}
 function bodyGeo(type, c) {
   const key = 'body' + type + c; if (GEO[key]) return GEO[key];
   const P = [], c2 = new THREE.Color(c).multiplyScalar(.7).getStyle();
@@ -148,11 +163,19 @@ function bodyGeo(type, c) {
   if (type === 5) { P.push(part(new THREE.SphereGeometry(1.15, 18, 10, 0, 6.283, Math.PI * .42, Math.PI * .58), '#3b3f48', 0, 1.35, 0, 0, 0, 0, 1, .95, 1.25), part(tor(1.13, .12), '#565c68', 0, 1.62, 0, Math.PI / 2, 0, 0, 1, 1.25, 1), part(box(1.3, .14, 2.6), WOOD2, 0, .55, 0), part(cyl(1.08, 1.08, .06, 22), '#b5732e', 0, 1.12, 0, 0, 0, 0, 1, 1, 1.22), part(box(1.9, .12, .6), WOOD2, 0, RIG[5].S[0] - .08, RIG[5].S[1]), part(box(1, .08, .5), c, 0, RIG[5].S[0] - .02, RIG[5].S[1]), part(box(1, .7, .1), WOOD, 0, 1.68, -1.02, -.12), part(box(1.1, .1, .16), c, 0, 2.05, -1.07, -.12)); for (const s of [-1, 1]) P.push(part(tor(.28, .07), '#565c68', s * 1.25, 1.4, 0, 0, Math.PI / 2)); for (const [x, z, r] of [[.35, .75, .2], [-.4, .9, .16], [0, 1.02, .13], [.6, .25, .14]]) P.push(part(sph(r, 8), z > .8 ? '#e0622e' : '#7fae3a', x, 1.17, z)); }
   if (type === 6) { P.push(part(box(1.5, .14, 3), WOOD2, 0, .6, 0), part(box(1.5, .7, 1.7), '#3d2a3a', 0, 1, .85), part(box(1.62, .14, 1.8), c, 0, 1.4, .85), part(box(.16, .1, 1.2), GOLD, 0, 1.49, .85), part(box(.7, .1, .16), GOLD, 0, 1.49, 1.15), part(box(1.6, 1.2, .14), '#3d2a3a', 0, 1.3, -1.4), ...bench(RIG[6], .67, c2)); for (const s of [-1, 1]) P.push(part(box(.12, .55, 2.9), '#3d2a3a', s * .8, .95, 0), part(box(.16, .09, 3), GOLD, s * .8, 1.25, 0), part(cyl(.07, .07, 1.1, 8), '#efe6cf', s * .75, 2.3, -1.4), part(cone(.09, .25, 6), '#ffae34', s * .75, 2.98, -1.4)); }
   if (type === 7) { P.push(part(box(1.9, .16, 3.4), WOOD, 0, 1.02, 0), part(box(1.5, .03, 3.46), c, 0, 1.12, 0)); for (const s of [-1, 1]) for (const z of [-1.3, 1.3]) P.push(part(box(.18, .7, .18), WOOD2, s * .8, .68, z)); P.push(part(cyl(.42, .34, .08, 14), '#dfe3ea', .1, 1.18, 1), part(sph(.3, 10), '#b5622e', .1, 1.38, 1, 0, 0, 0, 1.3, .8, 1), part(cyl(.14, .12, .4, 8), IRON, -.65, 1.34, .7), part(cone(.3, .3, 3), '#f2c53d', .68, 1.28, .5, Math.PI / 2), part(box(1, .1, .72), WOOD, 0, RIG[7].S[0] - .1, -.95), part(box(.9, .08, .62), c, 0, RIG[7].S[0] - .03, -.95), part(box(1, .95, .1), WOOD2, 0, 1.9, -1.36, -.1), part(box(1.1, .12, .16), GOLD, 0, 2.4, -1.41, -.1), ...[[-.42, -.65], [.42, -.65], [-.42, -1.27], [.42, -1.27]].map(([x, z]) => part(box(.1, .34, .1), WOOD2, x, 1.24, z))); }
-  if (type >= 8) bikeParts(type, c, P);
+  if (KARTS[type].truck) truckParts(type - 12, c, c2, P); if (KARTS[type].bike) bikeParts(type, c, P);
   else { const { H, a } = RIG[type]; P.push(rod(H, [0, H[1] - a[1] * .85, H[2] - a[2] * .85], .05, IRON)); } // steering column
   return GEO[key] = merge(P);
 }
-const WHEELS = ki => KARTS[ki].bike ? (ki === 9 ? [[0, 1, 1.05], [0, -1.3, .42]] : ki === 10 ? [[0, 1.45, .62], [0, -1.2, .62]] : [[0, 1.25, .62], [0, -1.25, .62]]) : [[-1.15, 1.15, .5], [1.15, 1.15, .5], [-1.15, -1.05, .58], [1.15, -1.05, .58]];
+const WHEELS = ki => KARTS[ki].truck ? [[-1.2, 1.5, .58], [1.2, 1.5, .58], [-1.18, -1.05, .56], [1.18, -1.05, .56], [-1.18, -2.25, .56], [1.18, -2.25, .56]] : KARTS[ki].bike ? (ki === 9 ? [[0, 1, 1.05], [0, -1.3, .42]] : ki === 10 ? [[0, 1.45, .62], [0, -1.2, .62]] : [[0, 1.25, .62], [0, -1.25, .62]]) : [[-1.15, 1.15, .5], [1.15, 1.15, .5], [-1.15, -1.05, .58], [1.15, -1.05, .58]];
+// Where a part can be fixed to a body: rays are shot at the real shape, so an upgrade sits on the wood of every cart and not in the air beside it.
+const MOUNTS = {}; function mountOf(ki) {
+  if (MOUNTS[ki]) return MOUNTS[ki]; const [sy, sz] = RIG[ki].S, W = WHEELS(ki), rw = W[W.length - 1], fw = W[0], base = { bike: !!KARTS[ki].bike, truck: !!KARTS[ki].truck, sy, sz, rear: [rw[1], rw[2]], fore: [fw[1], fw[2]], wing: [sy + .62, sz - .52] };
+  if (base.bike) return MOUNTS[ki] = { ...base, back: () => -1.5, end: -1.5, front: () => fw[1] + fw[2] + .1, side: () => .3, flank: () => [.3, 1], top: () => 1.1 };
+  const m = new THREE.Mesh(bodyGeo(ki, '#888888'), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide })), rc = new THREE.Raycaster(), hit = (x, y, z, dx, dy, dz) => { rc.set(new V3(x, y, z), new V3(dx, dy, dz)); const h = rc.intersectObject(m)[0]; return h ? h.point : null; }, many = (L, f, g) => { const q = L.map(f).filter(Boolean).map(g); return q; };
+  const back = y => { const q = many([0, .35, -.35], x => hit(x, y, -7, 0, 0, 1), p => p.z).filter(z => z < -.4); return q.length ? Math.min(...q) : null; }, end = Math.min(-1.2, ...[.65, .8, .95, 1.1].map(back).filter(z => z !== null)), front = y => { const q = many([0, .3, -.3], x => hit(x, y, 7, 0, 0, -1), p => p.z).filter(z => z > .3); return q.length ? Math.max(...q) : 1.4; }, side = (y, z) => { const p = hit(5, y, z, -1, 0, 0); return p && p.x > .4 ? p.x : null; };
+  return MOUNTS[ki] = { ...base, end, back: y => { const z = back(y); return z === null ? end : z; }, front, side: (y, z) => side(y, z) || .8, flank: z => { for (const y of [1.2, 1.08, .96, .84, .72, .62]) { const x = side(y, z); if (x) return [x, y]; } return [.75, .7]; }, top: (x, z) => { const p = hit(x, 5, z, 0, -1, 0); return p ? p.y : 1; } };
+}
 function cartShell(ki, c, ws = 0) { // body, steering, pedals and wheels, with nobody aboard
   const inner = new THREE.Group(), mesh = (g, p) => { const m = new THREE.Mesh(g, MAT.vc); m.castShadow = true; p.add(m); return m; }, st = new THREE.Group(), wheels = [], bike = KARTS[ki].bike, q = RIG[ki]; let crank = null;
   mesh(bodyGeo(ki, c), inner); st.matrixAutoUpdate = false; mesh(steerGeo(ki, c), st); inner.add(st); if (q.crank) { crank = mesh(crankGeo(), inner); crank.position.set(0, ...q.crank); }
@@ -365,7 +388,7 @@ function makeIcons() {
   const s = new THREE.Scene(), c = new THREE.PerspectiveCamera(30, 1, .1, 100); s.add(new THREE.HemisphereLight('#ffffff', '#a98f80', .85)); const d = new THREE.DirectionalLight('#fff4dc', .55); d.position.set(2, 4, 5); s.add(d);
   const shot = o => { s.add(o); r.render(s, c); s.remove(o); return r.domElement.toDataURL(); };
   RACERS.forEach((q, i) => { const D = driver(i); D.play('Idle'); D.mixer.update(.5); c.position.set(.8, 1.95, 4.1); c.lookAt(0, 1.62, 0); q.img = shot(D.obj); });
-  KARTS.forEach((q, i) => { const g = cartShell(i, '#b3283f').inner, b = q.bike; c.position.set(b ? 7.4 : 5.5, b ? 3.2 : 4, b ? 4.2 : 6.5); c.lookAt(0, b ? 1.25 : .9, b ? -.1 : .2); q.img = shot(g); });
+  KARTS.forEach((q, i) => { const g = cartShell(i, '#b3283f').inner, b = q.bike; c.position.set(b ? 7.4 : 5.5, b ? 3.2 : 4, b ? 4.2 : 6.5); if (q.truck) c.position.multiplyScalar(1.25); c.lookAt(0, b ? 1.25 : .9, b ? -.1 : .2); q.img = shot(g); });
   for (const k in ITEMS) { const b = ITEMS[k].use || k, n = ITEMS[k].n || 1, g = new THREE.Group(); for (let i = 0; i < n; i++) { const m = itemMesh(b); if (b === 'shield') m.children[0].rotation.x = -.3, m.children[0].position.y = .9; if (b === 'arrow') m.children[0].rotation.set(0, 0, -.8); if (n > 1) m.position.set([-.95, .95, 0][i], [-.35, -.35, .75][i], i * .2), m.scale.setScalar(.8); g.add(m); } c.position.set(1.2, 2.5, 5.6); c.lookAt(0, b === 'slime' ? .2 : .8, 0); ICON[k] = shot(g); }
   { const g = model('chest_gold', 1.6); c.position.set(2, 3, 5.6); c.lookAt(0, .9, 0); ICON.chest = shot(g); const q = model('coin', 5); q.rotation.x = 1.2; q.position.y = .9; ICON.coin = shot(q); }
   for (const id of [...new Set(CUPS.map(c => c.land)), 'tree_single_A', 'mountain_B', 'trees_A_medium', 'tower_A_red', 'home_A_red', 'tent', 'crypt', 'ribcage', 'cloud_big', 'watermill_blue', 'castle_yellow', 'tree_pine_orange_large', 'church_red', 'tree_dead_large']) { const m = model(id, 1), g = geo(id); g.computeBoundingBox(); const b = g.boundingBox, w = Math.max(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z), G = new THREE.Group(); m.scale.setScalar(2 / w); m.rotation.y = .6; m.position.y = -b.min.y * 2 / w; G.add(m); c.position.set(0, 2.6, 5); c.lookAt(0, .85, 0); ICON['m_' + id] = shot(G); }

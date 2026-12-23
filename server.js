@@ -31,7 +31,10 @@ app.get('/', (req, res, next) => {
   next();
 });
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
-app.get('/relay', (_req, res) => res.send('relay')); // the old Raceway health check, still used by Render
+app.get(['/relay', '/race/relay'], (_req, res) => res.send('relay')); // /race/relay is how the race game finds out that it can play through this server
+// Where this computer is on the home network, for invite links. Only told to the computer itself.
+app.get('/api/where', (req, res) => res.json({ lan: /^(localhost|127\.|\[?::1)/.test(req.hostname) ? lanIPs()[0] || '' : '' }));
+// // the old Raceway health check, still used by Render
 app.get('/api/health', (_req, res) => res.json({ ok: true, rooms: rooms.size }));
 
 const server = createServer(app);

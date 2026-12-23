@@ -97,7 +97,7 @@ function auraFx(k, dt) {
   const Q = Math.random, G = fx.glow, every = p => Q() < dt * p, s = Math.sin(k.h), c = Math.cos(k.h), back = (d, w = 0) => [k.x - s * d + c * w, k.z - c * d - s * w], S = k.scale;
   if (k.star > 0 && every(50)) { const [x, z] = back(1.4, rnd1() * 2.6); G.add(x, k.y + .6 + Q() * 2, z, ['#ff5a5a', '#ffb03a', '#ffe14d', '#7dff72', '#62e0ff', '#c07aff'][clock * 9 % 6 | 0], 2.6, .7, { k: Q() < .4 ? 1 : 0 }); }
   if (k.ram > 0 && every(60)) { const [x, z] = back(-3, rnd1() * 3); G.add(x, k.y + .5 + Q() * 2, z, Q() < .5 ? '#ffb03a' : '#fff2c0', 1.6, .35, { vx: -s * 30 + c * rnd1() * 30, vz: -c * 30 - s * rnd1() * 30, k: 1 }); }
-  if (k.boost > 0 && !(k.ram > 0) && every(34)) { const w = Q() < .5 ? -.5 : .5, [x, z] = back(1.7, w); G.add(x, k.y + .8, z, k.tier === 3 ? '#ff4fc8' : '#ffae3a', 1.5, .22); }
+  if (k.boost > 0 && !(k.ram > 0) && every(34)) { const w = Q() < .5 ? -.5 : .5, [x, z] = back(1.7, w); G.add(x, k.y + .8, z, k.tier >= 3 ? DRIFT_C[k.tier] : '#ffae3a', 1.5, .22); }
   if (k.magnet > 0 && every(40)) { const a = Q() * 6.28, r = 13; G.add(k.x + Math.cos(a) * r, k.y + 1 + Q() * 2, k.z + Math.sin(a) * r, Q() < .5 ? '#ff6a7a' : '#8ab8ff', 1.1, .5, { vx: -Math.cos(a) * 24 + s * k.v, vz: -Math.sin(a) * 24 + c * k.v, k: 1 }); }
   if (k.ghostly > 0 && every(34)) { const [x, z] = back(Q() * 2, rnd1() * 2.4); G.add(x, k.y + Q() * 3, z, Q() < .5 ? '#9ab0ff' : '#e6ecff', 2.8, .9, { vy: 2 }); }
   if (k.phoenix > 0 && every(26)) { const w = (Q() < .5 ? -1 : 1) * (1 + Q() * 2.2), [x, z] = back(.4, w); G.add(x, k.y + 1.6 + Math.abs(w) * .6, z, Q() < .5 ? '#ff6a1a' : '#ffd24a', 1.7, .45, { vy: 3 }); }

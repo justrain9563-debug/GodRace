@@ -1,6 +1,6 @@
 # Raceway Realm
 
-A 3D medieval kart racer that runs in the browser. Twenty riders (six to unlock by winning cups), twelve carts and bikes, six cups, twenty-four maps, forty-seven power-ups plus one for each rider, online lobbies, and a giant Hand of God that throws things at the riders.
+A 3D medieval kart racer that runs in the browser. Twenty riders (six to unlock by winning cups), twelve carts and bikes and a secret truck, six cups, twenty-four maps, forty-seven power-ups plus one for each rider, online lobbies, and a giant Hand of God that throws things at the riders.
 
 ## Play
 
@@ -45,6 +45,19 @@ Every map joined into one realm. Upgrade the cart from slow to ferocious, then b
 - **The King's Trials**: a speed gate, a leap, a drift or a timed dash on every road, with up to three stars.
 - **The Great Houses**: beat four riders in each land and it flies your colours. Then face the King's Champion.
 - **The Hue and Cry**: five levels of trouble with the Watch, up to barricades and a war wagon.
+- **The Raceway Crier** (`gazette.js`): a full-screen front page spins in after every race and whenever something big happens. Win six different roads, in free roam or a single race, and it asks if you are the next Godracer. That opens the Grand Tourney on the main menu.
+- **The last fight** (`last.js`): finish the Sunwheel, take a golden part, and the Hand of God comes for it. World's End, alone: three relics load the ballista, five bolts bring it down, and it has your five hearts to take. Beating it is the only way to be reborn.
+- **Freight caravans** (`freight.js`): fast travel. Two freight stops in every land and one outside Kingsgate, marked ▣ on the map. Drive up the ramp, choose a stop you have been to, and the wagon carries your cart along the real roads. Hold B on a controller, or Space, to skip. The farthest stop costs 80 coins, rising to 150 for a rider with 3,000 or more. Nearer stops cost less, never under 10 (`FARE`). The map screen no longer moves you.
+- **Four rides, one set of parts** (`mountOf` in `models.js`, `buildCar` in `roam.js`): the Cart, the Bike, the Oddity and the Truck all take every upgrade. Each part is placed by measuring the body it goes on. Each ride also has one of its own (`OWNUP`): Leaf Springs, Swan Fairing, Silver Service or Cargo Crates. Golden parts go on whichever ride you choose.
+- **Number Nine** (`freight.js`): a secret mission. After three freight rides, ask a clerk about her. Keep up with her at night and the Truck is yours to choose from your next rebirth.
+- **Drift and rockets**, a shelf at every wheelwright. Drift Rudders (5 levels) make a slide swing out less and hold its line. Quick Fuse (5) fills drift boosts faster. Rocket Chambers (3) add a fourth, fifth and sixth boost. Hotter Boosts now also makes drift boosts last longer in races.
+- **Race maps match the realm** (`realmSites` in `realms.js`): cups and single races use the same roads as free roam, and the same landmarks, temples, arenas, yards, freight stops and trophy hall stand beside them.
+- **Unlocking parts** (`PLANS` in `roam.js`): parts have to be won. Each road teaches the wheelwrights one or two more levels, and then any yard fits them for coins. A second and third win on the same road, against quicker rivals, pay more and make those parts cheaper.
+- **Arenas** (`fair.js`): three walled rings with Steal the Crown, Hot Turnip, and the Watch and the Thief. One rider against the locals, or two riders. Every cart is as quick as the next in there.
+- **The caravan** (`fair.js`): guard four wagons across several lands from bandits, a storm and a troll. Paid by the wagon, half as much again if all four arrive.
+- **Stampedes** (`fair.js`): weave through the herd, then drive it back to its pen.
+- **Torn drawings** (`fair.js`): three scraps make a sketch of a real place, drawn from the exact spot where something is buried. No marker.
+- **The Trophy Hall** (`fair.js`): Old Tobias, in the home village, gives it to you once you have won three roads and fetched back his stolen cup. It remembers everything through a rebirth.
 - **Spare parts**: hidden, won and earned. Each makes the cart 2% faster.
 - **Guild work**: coachman, physician, beast hauler and royal post, each with ranks.
 - **The Sunwheel**: the main quest. Eleven people in eleven lands, every road race, eleven spokes, and Morwen at the end of it.
@@ -63,7 +76,10 @@ Every map joined into one realm. Upgrade the cart from slow to ferocious, then b
 
 ## Online
 
-One player opens a lobby and shares the code or invite link. Everything passes through `server.js`, so players never connect to each other and home routers do not get in the way.
+One player opens a lobby and shares the code or invite link. From the Couch Coop main screen, give a seat to **Online friend**, or type a friend's code under **Got a code from a friend?**
+
+**Free roam together** (`party.js`): open a room from the online lobby or from the pause menu, `Play with friends`. Everybody rides their own cart on their own screen and keeps their own progress. You see each other on the road and on the map, call out with T or D-pad down, and race each other from any gate. The host has to ride in shared races, because the host's game runs the rivals. Traffic, errands, events and arenas are not shared.
+ Everything passes through `server.js`, so players never connect to each other and home routers do not get in the way.
 
 Without the server, players connect directly (WebRTC, introduced by the free public PeerJS service). That often fails between different homes, and lets people in a lobby see each other's IP address.
 
